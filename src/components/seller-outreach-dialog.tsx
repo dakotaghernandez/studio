@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -130,8 +131,11 @@ export default function SellerOutreachDialog({ property }: SellerOutreachDialogP
                     <UserSearch className="h-4 w-4 text-primary" />
                     How to Find Contact Info
                 </h3>
-                <div className="prose prose-sm dark:prose-invert max-w-none text-muted-foreground"
-                    dangerouslySetInnerHTML={{ __html: outreach.contactSuggestions.replace(/\n/g, '<br />') }} />
+                <ul className="list-disc space-y-2 pl-5 text-muted-foreground">
+                  {outreach.contactSuggestions.split('\n').map((suggestion, index) => (
+                    suggestion.trim() && <li key={index}>{suggestion.replace(/^- /, '')}</li>
+                  ))}
+                </ul>
               </div>
             </div>
           )}
