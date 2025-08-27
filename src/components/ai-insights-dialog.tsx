@@ -63,6 +63,8 @@ export default function AIInsightsDialog({ property }: AIInsightsDialogProps) {
         currentPrice: property.current_price,
         previousPrice: property.previous_price,
         yearBuilt: property.property_facts.year_built,
+        lotSize: property.property_facts.lot_size,
+        taxes: property.property_facts.taxes,
         city: property.address.city,
       });
       setInsights(result);

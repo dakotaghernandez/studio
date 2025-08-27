@@ -21,6 +21,8 @@ const PropertyInsightsInputSchema = z.object({
   currentPrice: z.number().describe('The current asking price of the property.'),
   previousPrice: z.number().nullable().describe('The previous price of the property, if available.'),
   yearBuilt: z.number().describe('The year the property was built.'),
+  lotSize: z.number().describe('The size of the lot in square feet.'),
+  taxes: z.number().describe('The annual property tax amount.'),
   city: z.string().describe('The city where the property is located.'),
 });
 export type PropertyInsightsInput = z.infer<typeof PropertyInsightsInputSchema>;
@@ -49,7 +51,7 @@ Analyze the provided data and generate a list of 3-4 key selling points. Each po
 
 - If there was a price drop, ALWAYS include a selling point about the price reduction. Use the "TrendingDown" icon.
 - Mention a key positive feature from the description or features list. Use the "Sparkles" icon.
-- Mention the value proposition or a positive financial aspect. Use the "DollarSign" icon.
+- Mention the value proposition or a positive financial aspect (e.g., low taxes, large lot size for the price). Use the "DollarSign" icon.
 - Mention the property's age or construction if it's a positive (e.g., "newly built" or "classic charm"). Use the "Building" icon.
 - Include one other general positive point. Use the "CheckCircle" icon.
 
@@ -58,6 +60,8 @@ Property Features: {{{propertyFeatures}}}
 Current Price: {{{currentPrice}}}
 Previous Price: {{{previousPrice}}}
 Year Built: {{{yearBuilt}}}
+Lot Size: {{{lotSize}}} sqft
+Taxes: {{{taxes}}}
 City: {{{city}}}
 
 Provide the output in the structured format defined by the output schema.
