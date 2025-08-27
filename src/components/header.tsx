@@ -20,24 +20,21 @@ export default function Header({
   propertyCount,
 }: HeaderProps) {
   return (
-    <header className="flex items-center justify-between p-4 border-b bg-card h-16 shrink-0">
-      <div className="flex items-center gap-2">
+    <header className="flex items-center justify-between px-4 border-b bg-card/80 backdrop-blur-sm h-16 shrink-0">
+      <div className="flex items-center gap-4">
         <SidebarTrigger className="md:hidden" />
-        <Link href="/listings" className="flex items-center gap-2">
-          <Building2 className="h-7 w-7 text-primary" />
-          <h1 className="text-2xl font-bold tracking-tight">Digital Forge</h1>
-        </Link>
-        <span className="text-sm text-muted-foreground mt-1">
+        <h1 className="text-xl font-semibold">Listings</h1>
+        <span className="text-sm text-muted-foreground">
           ({propertyCount} properties)
         </span>
       </div>
       <div className="flex items-center gap-2">
-        <div className="hidden md:flex items-center gap-1 p-1 rounded-lg bg-muted">
+        <div className="hidden md:flex items-center gap-1 p-1 rounded-lg bg-secondary/80">
           <Button
             variant={currentView === "list" ? "secondary" : "ghost"}
             size="sm"
             onClick={() => onViewChange("list")}
-            className="gap-1"
+            className="gap-1 data-[state=active]:bg-primary/20 data-[state=active]:text-foreground"
           >
             <List className="h-4 w-4" />
             List
@@ -46,7 +43,7 @@ export default function Header({
             variant={currentView === "map" ? "secondary" : "ghost"}
             size="sm"
             onClick={() => onViewChange("map")}
-            className="gap-1"
+            className="gap-1 data-[state=active]:bg-primary/20 data-[state=active]:text-foreground"
           >
             <Map className="h-4 w-4" />
             Map

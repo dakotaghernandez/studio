@@ -28,10 +28,10 @@ export default function PropertyCard({ property }: PropertyCardProps) {
   const showExpirationWarning = daysUntilExpiration <= 60 && daysUntilExpiration >= 0;
 
   return (
-    <Card className="flex flex-col h-full overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-300 relative">
-      {showExpirationWarning && (
-        <div className="absolute top-0 left-0 bg-yellow-400 text-yellow-900 px-3 py-1 text-xs font-bold z-10 rounded-br-lg flex items-center gap-1">
-          <AlertTriangle className="h-3 w-3" />
+    <Card className="flex flex-col h-full overflow-hidden bg-secondary/30 border-border/60 hover:border-accent/80 transition-all duration-300 group">
+       {showExpirationWarning && (
+        <div className="absolute top-4 left-4 bg-yellow-400/90 text-yellow-900 px-3 py-1 text-xs font-bold z-10 rounded-full flex items-center gap-2 shadow-lg">
+          <AlertTriangle className="h-4 w-4" />
           <span>Expires in {daysUntilExpiration} days</span>
         </div>
       )}
@@ -41,39 +41,40 @@ export default function PropertyCard({ property }: PropertyCardProps) {
           alt={`Image of ${property.address.street}`}
           width={800}
           height={600}
-          className="w-full h-48 object-cover"
+          className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-500"
           data-ai-hint="house exterior"
         />
-        <div className="absolute top-2 right-2 flex gap-2">
-          {property.features.waterview && <Badge variant="default" className="bg-accent text-accent-foreground"><Waves className="h-3 w-3 mr-1" />Waterview</Badge>}
-          {property.features.pool_private && <Badge variant="default" className="bg-accent text-accent-foreground"><Droplets className="h-3 w-3 mr-1" />Pool</Badge>}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
+        <div className="absolute bottom-2 right-2 flex gap-2">
+          {property.features.waterview && <Badge variant="default" className="bg-accent/80 backdrop-blur-sm text-accent-foreground border-none"><Waves className="h-3 w-3 mr-1" />Waterview</Badge>}
+          {property.features.pool_private && <Badge variant="default" className="bg-accent/80 backdrop-blur-sm text-accent-foreground border-none"><Droplets className="h-3 w-3 mr-1" />Pool</Badge>}
         </div>
       </CardHeader>
       <CardContent className="p-4 flex-grow">
         <div className="flex justify-between items-start">
-            <p className="text-2xl font-bold text-primary">{formatCurrency(property.current_price)}</p>
+            <p className="text-3xl font-bold text-foreground">{formatCurrency(property.current_price)}</p>
             {property.previous_price && (
-                <div className="flex items-center text-sm text-red-500">
+                <div className="flex items-center text-sm text-red-400">
                     <TrendingDown className="h-4 w-4 mr-1" />
                     <span className="line-through">{formatCurrency(property.previous_price)}</span>
                 </div>
             )}
         </div>
 
-        <p className="text-md font-medium text-foreground">{property.address.street}</p>
+        <p className="text-md font-medium text-foreground/90">{property.address.street}</p>
         <p className="text-sm text-muted-foreground">{`${property.address.city}, ${property.address.state} ${property.address.zip}`}</p>
         
-        <div className="flex items-center gap-4 text-sm mt-3 text-muted-foreground">
+        <div className="flex items-center gap-4 text-sm mt-4 text-muted-foreground border-t border-border/60 pt-4">
           <div className="flex items-center gap-1.5">
-            <BedDouble className="h-4 w-4 text-primary" />
+            <BedDouble className="h-4 w-4 text-accent" />
             <span>{property.features.bedrooms} beds</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <Bath className="h-4 w-4 text-primary" />
+            <Bath className="h-4 w-4 text-accent" />
             <span>{property.features.bathrooms} baths</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <SquareGanttChart className="h-4 w-4 text-primary" />
+            <SquareGanttChart className="h-4 w-4 text-accent" />
             <span>{property.features.sqft.toLocaleString()} sqft</span>
           </div>
         </div>

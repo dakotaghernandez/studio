@@ -102,7 +102,7 @@ export default function ListingsPage() {
 
   return (
     <SidebarProvider>
-      <Sidebar variant="sidebar" collapsible="icon" className="border-r border-border/20 bg-card text-card-foreground shadow-lg">
+      <Sidebar variant="sidebar" collapsible="icon" className="border-r border-border/20 text-card-foreground">
         <PropertyFilters filters={filters} onFilterChange={setFilters} minPrice={MIN_PRICE} maxPrice={MAX_PRICE} />
       </Sidebar>
       <SidebarInset>

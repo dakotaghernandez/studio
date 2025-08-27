@@ -10,7 +10,30 @@ import Dashboard from "@/components/dashboard"
 import { LayoutDashboard, List, Building2, User, LifeBuoy } from "lucide-react"
 
 export default function DashboardPage() {
-    const [properties, setProperties] = React.useState<Property[]>(allProperties);
+    const [properties, setProperties] = React.useState<Property[]>([]);
+    const [loading, setLoading] = React.useState(true);
+
+    React.useEffect(() => {
+        // Simulate fetching data from an API
+        const fetchProperties = () => {
+          setLoading(true);
+          setTimeout(() => {
+            const processedProperties = allProperties.map(p => {
+              if (p.expires_at.includes('new Date()')) {
+                // This is a dynamic date, so we need to evaluate it.
+                // WARNING: In a real app, never use eval(). This is for demo purposes.
+                // Instead, the API should return a fixed ISO string.
+                const dynamicDate = new Date(new Date().setDate(new Date().getDate() + 45));
+                return { ...p, expires_at: dynamicDate.toISOString() };
+              }
+              return p;
+            });
+            setProperties(processedProperties);
+            setLoading(false);
+          }, 500); // Simulate network delay
+        };
+        fetchProperties();
+      }, []);
 
     return (
         <SidebarProvider>
@@ -58,7 +81,7 @@ export default function DashboardPage() {
             </Sidebar>
             <SidebarInset>
                 <div className="flex flex-col h-screen">
-                    <header className="flex items-center justify-between p-4 border-b bg-card h-16 shrink-0">
+                    <header className="flex items-center justify-between px-4 border-b bg-card/80 backdrop-blur-sm h-16 shrink-0">
                         <div className="flex items-center gap-2">
                             <SidebarTrigger className="md:hidden" />
                             <h1 className="text-xl font-semibold">Dashboard</h1>
