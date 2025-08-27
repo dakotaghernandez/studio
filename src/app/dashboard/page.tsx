@@ -7,7 +7,6 @@ import { properties as allProperties } from "@/lib/data"
 import type { Property } from "@/lib/types"
 import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from "@/components/ui/sidebar"
 import Dashboard from "@/components/dashboard"
-import MapView from "@/components/map-view"
 import { LayoutDashboard, List, Building2, User, LifeBuoy } from "lucide-react"
 
 export default function DashboardPage() {
@@ -24,17 +23,17 @@ export default function DashboardPage() {
                   <SidebarMenu className="mt-4">
                       <SidebarMenuItem>
                           <Link href="/">
-                              <SidebarMenuButton tooltip="Listings" isActive={false}>
-                                  <List />
-                                  Listings
+                              <SidebarMenuButton tooltip="Dashboard" isActive={true}>
+                                  <LayoutDashboard />
+                                  Dashboard
                               </SidebarMenuButton>
                           </Link>
                       </SidebarMenuItem>
                       <SidebarMenuItem>
-                          <Link href="/dashboard">
-                              <SidebarMenuButton tooltip="Dashboard" isActive={true}>
-                                  <LayoutDashboard />
-                                  Dashboard
+                          <Link href="/listings">
+                              <SidebarMenuButton tooltip="Listings">
+                                  <List />
+                                  Listings
                               </SidebarMenuButton>
                           </Link>
                       </SidebarMenuItem>

@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -22,7 +23,7 @@ export default function Header({
     <header className="flex items-center justify-between p-4 border-b bg-card h-16 shrink-0">
       <div className="flex items-center gap-2">
         <SidebarTrigger className="md:hidden" />
-        <Link href="/" className="flex items-center gap-2">
+        <Link href="/listings" className="flex items-center gap-2">
           <Building2 className="h-7 w-7 text-primary" />
           <h1 className="text-2xl font-bold tracking-tight">Digital Forge</h1>
         </Link>

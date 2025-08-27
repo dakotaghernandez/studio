@@ -2,7 +2,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { SidebarProvider, Sidebar, SidebarInset, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from "@/components/ui/sidebar"
 import Link from "next/link"
-import { Building2, LayoutDashboard, List, User, LifeBuoy, Bell, Mail, CreditCard } from "lucide-react"
+import { Building2, LayoutDashboard, List, User, LifeBuoy, CreditCard } from "lucide-react"
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -21,17 +21,17 @@ export default function AccountPage() {
               <SidebarMenu className="mt-4">
                   <SidebarMenuItem>
                       <Link href="/">
-                          <SidebarMenuButton tooltip="Listings">
-                              <List />
-                              Listings
+                          <SidebarMenuButton tooltip="Dashboard">
+                              <LayoutDashboard />
+                              Dashboard
                           </SidebarMenuButton>
                       </Link>
                   </SidebarMenuItem>
                   <SidebarMenuItem>
-                      <Link href="/dashboard">
-                          <SidebarMenuButton tooltip="Dashboard">
-                              <LayoutDashboard />
-                              Dashboard
+                      <Link href="/listings">
+                          <SidebarMenuButton tooltip="Listings">
+                              <List />
+                              Listings
                           </SidebarMenuButton>
                       </Link>
                   </SidebarMenuItem>

@@ -2,7 +2,7 @@
 "use client";
 
 import Link from "next/link";
-import type { Filters } from "@/app/page";
+import type { Filters } from "@/app/listings/page";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
@@ -56,17 +56,17 @@ export default function PropertyFilters({
         <SidebarMenu>
             <SidebarMenuItem>
                 <Link href="/">
-                    <SidebarMenuButton tooltip="Listings" isActive={true}>
-                        <List />
-                        Listings
+                    <SidebarMenuButton tooltip="Dashboard">
+                        <LayoutDashboard />
+                        Dashboard
                     </SidebarMenuButton>
                 </Link>
             </SidebarMenuItem>
             <SidebarMenuItem>
-                <Link href="/dashboard">
-                    <SidebarMenuButton tooltip="Dashboard">
-                        <LayoutDashboard />
-                        Dashboard
+                <Link href="/listings">
+                    <SidebarMenuButton tooltip="Listings" isActive={true}>
+                        <List />
+                        Listings
                     </SidebarMenuButton>
                 </Link>
             </SidebarMenuItem>
