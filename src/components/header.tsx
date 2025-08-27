@@ -24,7 +24,7 @@ export default function Header({
         <SidebarTrigger className="md:hidden" />
         <Link href="/" className="flex items-center gap-2">
           <Building2 className="h-7 w-7 text-primary" />
-          <h1 className="text-2xl font-bold tracking-tight">PropAI</h1>
+          <h1 className="text-2xl font-bold tracking-tight">Digital Forge</h1>
         </Link>
         <span className="text-sm text-muted-foreground mt-1">
           ({propertyCount} properties)

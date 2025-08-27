@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 
 export const metadata: Metadata = {
-  title: 'PropAI',
+  title: 'Digital Forge',
   description: 'A Real Estate AI Platform',
 };
 
