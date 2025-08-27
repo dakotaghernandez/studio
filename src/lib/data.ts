@@ -22,7 +22,7 @@ export const properties: Property[] = [
       waterview: false,
       pool_private: false,
     },
-    list_date: '2024-02-15T12:00:00Z',
+    list_date: '2024-06-01T12:00:00Z',
     sold_date: null,
     agent: {
       name: 'Bob Richards',
@@ -39,7 +39,7 @@ export const properties: Property[] = [
     },
     description: 'Charming Courtyard Villa in the heart of The Villages. This well-maintained home features an open floor plan, modern kitchen, and a private, low-maintenance courtyard. Perfect for enjoying the active lifestyle.',
     status: 'active',
-    expires_at: '2024-08-15T12:00:00Z',
+    expires_at: new Date(new Date().setDate(new Date().getDate() + 45)).toISOString(),
     image_url: 'https://picsum.photos/seed/1/800/600',
   },
   {

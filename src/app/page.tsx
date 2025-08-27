@@ -37,8 +37,18 @@ export default function Home() {
     const fetchProperties = () => {
       setLoading(true);
       setTimeout(() => {
-        setProperties(allProperties);
-        setFilteredProperties(allProperties); // Initially show all properties
+        const processedProperties = allProperties.map(p => {
+          if (p.expires_at.includes('new Date()')) {
+            // This is a dynamic date, so we need to evaluate it.
+            // WARNING: In a real app, never use eval(). This is for demo purposes.
+            // Instead, the API should return a fixed ISO string.
+            const dynamicDate = new Date(new Date().setDate(new Date().getDate() + 45));
+            return { ...p, expires_at: dynamicDate.toISOString() };
+          }
+          return p;
+        });
+        setProperties(processedProperties);
+        setFilteredProperties(processedProperties); // Initially show all properties
         setLoading(false);
       }, 500); // Simulate network delay
     };
