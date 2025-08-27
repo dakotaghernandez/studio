@@ -2,10 +2,11 @@
 
 import Image from "next/image"
 import type { Property } from "@/lib/types"
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardFooter } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { BedDouble, Bath, SquareGanttChart, Waves, Droplets } from "lucide-react"
+import { BedDouble, Bath, SquareGanttChart, Waves, Droplets, CalendarDays, TrendingDown, AlertTriangle } from "lucide-react"
 import AIInsightsDialog from "./ai-insights-dialog"
+import { differenceInDays, parseISO, format } from 'date-fns';
 
 type PropertyCardProps = {
   property: Property;
@@ -21,8 +22,18 @@ export default function PropertyCard({ property }: PropertyCardProps) {
     }).format(value);
   };
 
+  const expiresAt = parseISO(property.expires_at);
+  const daysUntilExpiration = differenceInDays(expiresAt, new Date());
+  const showExpirationWarning = daysUntilExpiration <= 60 && daysUntilExpiration >= 0;
+
   return (
-    <Card className="flex flex-col h-full overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-300">
+    <Card className="flex flex-col h-full overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-300 relative">
+      {showExpirationWarning && (
+        <div className="absolute top-0 left-0 bg-yellow-400 text-yellow-900 px-3 py-1 text-xs font-bold z-10 rounded-br-lg flex items-center gap-1">
+          <AlertTriangle className="h-3 w-3" />
+          <span>Expires in {daysUntilExpiration} days</span>
+        </div>
+      )}
       <CardHeader className="p-0 relative">
         <Image
           src={property.image_url}
@@ -38,7 +49,16 @@ export default function PropertyCard({ property }: PropertyCardProps) {
         </div>
       </CardHeader>
       <CardContent className="p-4 flex-grow">
-        <p className="text-2xl font-bold text-primary">{formatCurrency(property.current_price)}</p>
+        <div className="flex justify-between items-start">
+            <p className="text-2xl font-bold text-primary">{formatCurrency(property.current_price)}</p>
+            {property.previous_price && (
+                <div className="flex items-center text-sm text-red-500">
+                    <TrendingDown className="h-4 w-4 mr-1" />
+                    <span className="line-through">{formatCurrency(property.previous_price)}</span>
+                </div>
+            )}
+        </div>
+
         <p className="text-md font-medium text-foreground">{property.address.street}</p>
         <p className="text-sm text-muted-foreground">{`${property.address.city}, ${property.address.state} ${property.address.zip}`}</p>
         
@@ -56,6 +76,12 @@ export default function PropertyCard({ property }: PropertyCardProps) {
             <span>{property.features.sqft.toLocaleString()} sqft</span>
           </div>
         </div>
+
+        <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-3">
+            <CalendarDays className="h-3.5 w-3.5" />
+            <span>Listed on {format(parseISO(property.list_date), 'MMM d, yyyy')}</span>
+        </div>
+
       </CardContent>
       <CardFooter className="p-4 pt-0">
         <AIInsightsDialog property={property} />
