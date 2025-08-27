@@ -15,7 +15,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { getSellerOutreach, SellerOutreachOutput } from '@/ai/flows/seller-outreach';
 import { useToast } from "@/hooks/use-toast";
-import { Send, Clipboard, UserSearch, Bot } from "lucide-react";
+import { Send, Clipboard, UserSearch, Bot, CheckCircle2 } from "lucide-react";
 import { Skeleton } from "./ui/skeleton";
 
 type SellerOutreachDialogProps = {
@@ -131,11 +131,14 @@ export default function SellerOutreachDialog({ property }: SellerOutreachDialogP
                     <UserSearch className="h-4 w-4 text-primary" />
                     How to Find Contact Info
                 </h3>
-                <ul className="list-disc space-y-2 pl-5 text-muted-foreground">
-                  {outreach.contactSuggestions.split('\n').map((suggestion, index) => (
-                    suggestion.trim() && <li key={index}>{suggestion.replace(/^- /, '')}</li>
+                <div className="space-y-3">
+                  {outreach.contactSuggestions.split('\n').filter(s => s.trim()).map((suggestion, index) => (
+                    <div key={index} className="flex gap-3 items-start p-3 bg-muted/50 rounded-lg border">
+                        <CheckCircle2 className="h-5 w-5 text-green-500 mt-0.5 shrink-0" />
+                        <p className="text-muted-foreground">{suggestion.replace(/^- /, '')}</p>
+                    </div>
                   ))}
-                </ul>
+                </div>
               </div>
             </div>
           )}
