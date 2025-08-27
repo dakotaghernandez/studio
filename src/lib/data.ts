@@ -118,7 +118,7 @@ export const properties: Property[] = [
     },
     description: 'Exquisite waterfront estate with private dock. This luxurious home boasts a home theater, wine cellar, and panoramic views of the bay. A true masterpiece of design.',
     status: 'active',
-    expires_at: '2024-10-20T12:00:00Z',
+    expires_at: new Date(Date.now() + 50 * 24 * 60 * 60 * 1000).toISOString(),
     image_url: 'https://picsum.photos/seed/prop3/800/600',
   },
   {
