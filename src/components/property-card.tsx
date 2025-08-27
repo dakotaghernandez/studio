@@ -29,7 +29,7 @@ export default function PropertyCard({ property }: PropertyCardProps) {
   const showExpirationWarning = daysUntilExpiration <= 60 && daysUntilExpiration >= 0;
 
   return (
-    <Card className="flex flex-col h-full overflow-hidden bg-secondary/30 border-border/60 hover:border-accent/80 transition-all duration-300 group">
+    <Card className="relative flex flex-col h-full overflow-hidden bg-secondary/30 border-border/60 hover:border-accent/80 transition-all duration-300 group">
        {showExpirationWarning && (
         <div className="absolute top-4 left-4 bg-yellow-400/10 border border-yellow-400/50 text-yellow-300 px-3 py-1 text-xs font-bold z-10 rounded-full flex items-center gap-2 shadow-lg backdrop-blur-sm">
           <AlertTriangle className="h-4 w-4" />
