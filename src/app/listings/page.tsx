@@ -31,45 +31,44 @@ export default function ListingsPage() {
 
   const [view, setView] = React.useState<"list" | "map">("list");
   const [filteredProperties, setFilteredProperties] = React.useState<Property[]>([]);
-  const [loading, setLoading] = React.useState(true);
 
   React.useEffect(() => {
     // Simulate fetching data from an API
     const fetchProperties = () => {
-      setLoading(true);
-      setTimeout(() => {
         const processedProperties = allProperties.map(p => {
-          if (p.expires_at.includes('new Date()')) {
+            if (p.expires_at.includes('new Date()')) {
             // This is a dynamic date, so we need to evaluate it.
             // WARNING: In a real app, never use eval(). This is for demo purposes.
             // Instead, the API should return a fixed ISO string.
-            const dynamicDate = new Date(new Date().setDate(new Date().getDate() + 45));
-            return { ...p, expires_at: dynamicDate.toISOString() };
-          }
-          return p;
+            try {
+                const dynamicDate = new Function(`return ${p.expires_at.replace(/'/g, '"')}`)();
+                return { ...p, expires_at: dynamicDate.toISOString() };
+            } catch(e) {
+                console.error("Error evaluating date string", e);
+                // Fallback if eval fails
+                return { ...p, expires_at: new Date().toISOString() };
+            }
+            }
+            return p;
         });
         setProperties(processedProperties);
         setFilteredProperties(processedProperties); // Initially show all properties
-        setLoading(false);
-      }, 500); // Simulate network delay
     };
     fetchProperties();
   }, []);
 
   React.useEffect(() => {
-    if (!loading) {
-      const filtered = properties.filter(property => {
-        const [minPrice, maxPrice] = filters.price;
-        return (
-          (filters.zip === "" || property.address.zip.includes(filters.zip)) &&
-          (property.current_price >= minPrice && property.current_price <= maxPrice) &&
-          (!filters.waterview || property.features.waterview === filters.waterview) &&
-          (!filters.pool || property.features.pool_private === filters.pool)
-        );
-      });
-      setFilteredProperties(filtered);
-    }
-  }, [filters, properties, loading]);
+    const filtered = properties.filter(property => {
+    const [minPrice, maxPrice] = filters.price;
+    return (
+        (filters.zip === "" || property.address.zip.includes(filters.zip)) &&
+        (property.current_price >= minPrice && property.current_price <= maxPrice) &&
+        (!filters.waterview || property.features.waterview === filters.waterview) &&
+        (!filters.pool || property.features.pool_private === filters.pool)
+    );
+    });
+    setFilteredProperties(filtered);
+  }, [filters, properties]);
   
   const handleExportCSV = () => {
     const headers = [
@@ -115,7 +114,7 @@ export default function ListingsPage() {
           />
           <main className="flex-1 overflow-y-auto p-4 md:p-6 bg-background">
             {view === 'list' ? (
-              <PropertyList properties={filteredProperties} loading={loading} />
+              <PropertyList properties={filteredProperties} loading={properties.length === 0} />
             ) : (
               <MapView properties={filteredProperties} />
             )}

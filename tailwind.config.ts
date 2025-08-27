@@ -88,10 +88,15 @@ export default {
             height: '0',
           },
         },
+        'flash': {
+          '0%, 100%': { opacity: '0.3', transform: 'scale(1)', filter: 'drop-shadow(0 0 2px hsl(var(--primary)))' },
+          '50%': { opacity: '1', transform: 'scale(1.05)', filter: 'drop-shadow(0 0 10px hsl(var(--primary))) drop-shadow(0 0 20px hsl(var(--primary)))' },
+        }
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
+        'flash': 'flash 2s ease-in-out infinite',
       },
     },
   },

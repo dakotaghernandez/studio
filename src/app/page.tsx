@@ -11,25 +11,28 @@ import { LayoutDashboard, List, Building2, User, LifeBuoy } from "lucide-react"
 
 export default function DashboardPage() {
     const [properties, setProperties] = React.useState<Property[]>([]);
-    const [loading, setLoading] = React.useState(true);
 
     React.useEffect(() => {
         // Simulate fetching data from an API
         const fetchProperties = () => {
-          setLoading(true);
           setTimeout(() => {
             const processedProperties = allProperties.map(p => {
               if (p.expires_at.includes('new Date()')) {
                 // This is a dynamic date, so we need to evaluate it.
                 // WARNING: In a real app, never use eval(). This is for demo purposes.
                 // Instead, the API should return a fixed ISO string.
-                const dynamicDate = new Date(new Date().setDate(new Date().getDate() + 45));
-                return { ...p, expires_at: dynamicDate.toISOString() };
+                try {
+                    const dynamicDate = new Function(`return ${p.expires_at.replace(/'/g, '"')}`)();
+                    return { ...p, expires_at: dynamicDate.toISOString() };
+                } catch (e) {
+                    console.error("Error evaluating dynamic date:", e);
+                    // Fallback to a default date if evaluation fails
+                    return { ...p, expires_at: new Date().toISOString() };
+                }
               }
               return p;
             });
             setProperties(processedProperties);
-            setLoading(false);
           }, 500); // Simulate network delay
         };
         fetchProperties();
