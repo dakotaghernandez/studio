@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -14,7 +15,7 @@ import {
   SidebarMenuItem,
   SidebarMenuButton
 } from "@/components/ui/sidebar";
-import { Building2, DollarSign, MapPin, Waves, Droplets, LayoutDashboard, List } from "lucide-react";
+import { Building2, DollarSign, MapPin, Waves, Droplets, LayoutDashboard, List, User, LifeBuoy } from "lucide-react";
 
 type PropertyFiltersProps = {
   filters: Filters;
@@ -66,6 +67,22 @@ export default function PropertyFilters({
                     <SidebarMenuButton tooltip="Dashboard">
                         <LayoutDashboard />
                         Dashboard
+                    </SidebarMenuButton>
+                </Link>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+                <Link href="/account">
+                    <SidebarMenuButton tooltip="Account">
+                        <User />
+                        Account
+                    </SidebarMenuButton>
+                </Link>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+                <Link href="/help">
+                    <SidebarMenuButton tooltip="Help">
+                        <LifeBuoy />
+                        Help
                     </SidebarMenuButton>
                 </Link>
             </SidebarMenuItem>

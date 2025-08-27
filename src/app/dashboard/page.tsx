@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -8,7 +9,7 @@ import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarMenu, Si
 import Dashboard from "@/components/dashboard"
 import MapView from "@/components/map-view"
 import Header from "@/components/header"
-import { LayoutDashboard, List, Building2 } from "lucide-react"
+import { LayoutDashboard, List, Building2, User, LifeBuoy } from "lucide-react"
 
 export default function DashboardPage() {
     const [properties, setProperties] = React.useState<Property[]>(allProperties);
@@ -35,6 +36,22 @@ export default function DashboardPage() {
                               <SidebarMenuButton tooltip="Dashboard" isActive={true}>
                                   <LayoutDashboard />
                                   Dashboard
+                              </SidebarMenuButton>
+                          </Link>
+                      </SidebarMenuItem>
+                      <SidebarMenuItem>
+                          <Link href="/account">
+                              <SidebarMenuButton tooltip="Account">
+                                  <User />
+                                  Account
+                              </SidebarMenuButton>
+                          </Link>
+                      </SidebarMenuItem>
+                      <SidebarMenuItem>
+                          <Link href="/help">
+                              <SidebarMenuButton tooltip="Help">
+                                  <LifeBuoy />
+                                  Help
                               </SidebarMenuButton>
                           </Link>
                       </SidebarMenuItem>
