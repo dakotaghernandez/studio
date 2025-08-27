@@ -48,7 +48,7 @@ export const properties: Property[] = [
     source_type: 'mls',
     mls_vls_number: 'CFL98765',
     current_price: 475000,
-    previous_price: null,
+    previous_price: 460000,
     address: {
       street: '456 Oak Run Trail',
       city: 'Ocala',
@@ -159,7 +159,7 @@ export const properties: Property[] = [
     },
     description: 'Cozy and affordable home in a convenient Lady Lake location, just minutes from The Villages. This home has a new roof, updated appliances, and a comfortable Florida room.',
     status: 'active',
-    expires_at: '2025-12-15T12:00:00Z',
+    expires_at: new Date(new Date().setDate(new Date().getDate() + 55)).toISOString(),
     image_url: 'https://picsum.photos/seed/4/800/600',
   },
   {
