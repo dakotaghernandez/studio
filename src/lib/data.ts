@@ -39,7 +39,7 @@ export const properties: Property[] = [
     description: 'Charming Courtyard Villa in the heart of The Villages. This well-maintained home features an open floor plan, modern kitchen, and a private, low-maintenance courtyard. Perfect for enjoying the active lifestyle.',
     status: 'active',
     expires_at: '2024-12-10T12:00:00Z',
-    image_url: 'https://placehold.co/800x600/E2E8F0/AAAAAA?text=House+1',
+    image_url: 'https://picsum.photos/seed/1/800/600',
   },
   {
     id: '2',
@@ -79,7 +79,7 @@ export const properties: Property[] = [
     description: 'Spacious single-family home with a private pool in a quiet Ocala neighborhood. Features a large master suite, screened-in lanai, and a beautiful backyard perfect for relaxing.',
     status: 'active',
     expires_at: '2025-01-01T12:00:00Z',
-    image_url: 'https://placehold.co/800x600/E2E8F0/AAAAAA?text=House+2',
+    image_url: 'https://picsum.photos/seed/2/800/600',
   },
   {
     id: '3',
@@ -119,7 +119,7 @@ export const properties: Property[] = [
     description: 'Beautiful Designer home with a stunning view of the golf course and water. This home features high ceilings, a gourmet kitchen, and an expanded lanai for outdoor entertaining.',
     status: 'active',
     expires_at: new Date(Date.now() + 55 * 24 * 60 * 60 * 1000).toISOString(),
-    image_url: 'https://placehold.co/800x600/E2E8F0/AAAAAA?text=House+3',
+    image_url: 'https://picsum.photos/seed/3/800/600',
   },
   {
     id: '4',
@@ -159,7 +159,7 @@ export const properties: Property[] = [
     description: 'Cozy and affordable home in a convenient Lady Lake location, just minutes from The Villages. This home has a new roof, updated appliances, and a comfortable Florida room.',
     status: 'active',
     expires_at: '2024-12-15T12:00:00Z',
-    image_url: 'https://placehold.co/800x600/E2E8F0/AAAAAA?text=House+4',
+    image_url: 'https://picsum.photos/seed/4/800/600',
   },
   {
     id: '5',
@@ -199,7 +199,7 @@ export const properties: Property[] = [
     description: 'Stunning Premier Series home with a custom pool and spa. This expansive residence features a 3-car garage, a summer kitchen, and luxurious finishes throughout. Located in a highly desirable neighborhood.',
     status: 'active',
     expires_at: '2025-01-05T12:00:00Z',
-    image_url: 'https://placehold.co/800x600/E2E8F0/AAAAAA?text=House+5',
+    image_url: 'https://picsum.photos/seed/5/800/600',
   },
   {
     id: '6',
@@ -239,6 +239,6 @@ export const properties: Property[] = [
     description: 'New construction home in a growing community, ideal for horse lovers. Open concept design with a spacious kitchen, split bedroom plan, and a large lot with room to expand.',
     status: 'active',
     expires_at: '2024-11-29T12:00:00Z',
-    image_url: 'https://placehold.co/800x600/E2E8F0/AAAAAA?text=House+6',
+    image_url: 'https://picsum.photos/seed/6/800/600',
   },
 ];
