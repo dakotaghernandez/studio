@@ -9,6 +9,7 @@ import { BedDouble, Bath, SquareGanttChart, Waves, Droplets, CalendarDays, Trend
 import AIInsightsDialog from "./ai-insights-dialog"
 import SellerOutreachDialog from "./seller-outreach-dialog"
 import { differenceInDays, parseISO, format } from 'date-fns';
+import PropertyLocationDialog from "./property-location-dialog"
 
 type PropertyCardProps = {
   property: Property;
@@ -46,6 +47,7 @@ export default function PropertyCard({ property }: PropertyCardProps) {
           data-ai-hint="house exterior"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
+        <PropertyLocationDialog property={property} />
         <div className="absolute bottom-2 right-2 flex gap-2">
           {property.features.waterview && <Badge variant="default" className="bg-accent/80 backdrop-blur-sm text-accent-foreground border-none"><Waves className="h-3 w-3 mr-1" />Waterview</Badge>}
           {property.features.pool_private && <Badge variant="default" className="bg-accent/80 backdrop-blur-sm text-accent-foreground border-none"><Droplets className="h-3 w-3 mr-1" />Pool</Badge>}
