@@ -27,10 +27,7 @@ export default function MapView({ properties }: MapViewProps) {
     <Card className="h-full w-full">
       <CardContent className="p-2 h-full w-full">
         <div className="relative h-full w-full bg-muted rounded-lg overflow-hidden">
-            <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]"></div>
-            <div className="absolute inset-0 flex items-center justify-center">
-                <p className="text-muted-foreground bg-background/80 px-4 py-2 rounded-lg">Map integration placeholder</p>
-            </div>
+            <div className="absolute inset-0 bg-[linear-gradient(to_right,hsl(var(--border))_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--border))_1px,transparent_1px)] bg-[size:24px_24px]"></div>
             {properties.map((property) => (
                 <div
                     key={property.id}
