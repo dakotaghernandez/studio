@@ -1,22 +1,43 @@
+
 "use client";
 
 import type { Property } from "@/lib/types";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
-import { TrendingDown, AlertTriangle, Home, DollarSign } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LineChart, Line, PieChart, Pie, Cell } from 'recharts';
+import { TrendingDown, AlertTriangle, Home, DollarSign, ArrowDown, Building } from "lucide-react";
 import { useMemo } from "react";
 import { differenceInDays, parseISO } from "date-fns";
+import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
+import MapView from "./map-view";
 
 type DashboardProps = {
   properties: Property[];
 };
 
-const CustomTooltip = ({ active, payload, label }: any) => {
+const ChartTooltip = ({ active, payload, label, formatter }: any) => {
   if (active && payload && payload.length) {
     return (
-      <div className="bg-background border border-border p-2 rounded-lg shadow-lg">
-        <p className="font-bold text-foreground">{label}</p>
-        <p className="text-sm text-primary">{`Properties: ${payload[0].value}`}</p>
+      <div className="bg-background border border-border p-2 rounded-lg shadow-lg text-sm">
+        <p className="font-bold text-foreground mb-1">{label}</p>
+        {payload.map((item: any, index: number) => (
+          <div key={index} style={{ color: item.color }}>
+            {`${item.name}: ${formatter(item.value)}`}
+          </div>
+        ))}
+      </div>
+    );
+  }
+  return null;
+};
+
+const DonutChartTooltip = ({ active, payload }: any) => {
+  if (active && payload && payload.length) {
+    const data = payload[0].payload;
+    return (
+      <div className="bg-background border border-border p-2 rounded-lg shadow-lg text-sm">
+        <p className="font-bold text-foreground mb-1" style={{ color: data.fill }}>{data.name}</p>
+        <p>{`Properties: ${data.value}`}</p>
+        <p>{`Percentage: ${(data.percent * 100).toFixed(2)}%`}</p>
       </div>
     );
   }
@@ -45,12 +66,50 @@ export default function Dashboard({ properties }: DashboardProps) {
         return acc;
     }, {} as Record<string, number>);
 
-    return Object.entries(counts).map(([name, properties]) => ({ name, properties }));
+    return Object.entries(counts)
+      .map(([name, count]) => ({ name, properties: count }))
+      .sort((a,b) => b.properties - a.properties);
   }, [properties]);
+
+  const pricePerSqftByCity = useMemo(() => {
+     const cities = properties.reduce((acc, property) => {
+        const city = property.address.city;
+        if (!acc[city]) {
+            acc[city] = { totalPPS: 0, count: 0 };
+        }
+        acc[city].totalPPS += property.current_price / property.features.sqft;
+        acc[city].count++;
+        return acc;
+    }, {} as Record<string, { totalPPS: number, count: number }>);
+
+    return Object.entries(cities)
+        .map(([name, data]) => ({ name, avgPps: data.totalPPS / data.count }))
+        .sort((a,b) => b.avgPps - a.avgPps);
+  }, [properties]);
+
+  const propertyStatus = useMemo(() => {
+    const statuses = properties.reduce((acc, property) => {
+        const status = property.status.charAt(0).toUpperCase() + property.status.slice(1);
+        acc[status] = (acc[status] || 0) + 1;
+        return acc;
+    }, {} as Record<string, number>);
+    
+    return Object.entries(statuses).map(([name, value]) => ({ name, value }));
+  }, [properties]);
+
+  const recentPriceDrops = useMemo(() => {
+    return properties
+      .filter(p => p.previous_price && p.previous_price > p.current_price)
+      .sort((a, b) => parseISO(b.list_date).getTime() - parseISO(a.list_date).getTime()) // Assuming newest first
+      .slice(0, 5);
+  }, [properties]);
+
+  const COLORS = ['hsl(var(--chart-1))', 'hsl(var(--chart-2))', 'hsl(var(--chart-3))'];
 
 
   return (
-    <div className="space-y-6">
+    <div className="grid gap-6 auto-rows-max">
+      {/* Stat Cards */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -92,10 +151,12 @@ export default function Dashboard({ properties }: DashboardProps) {
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 gap-6">
-        <Card>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Properties by City Chart */}
+        <Card className="lg:col-span-2">
             <CardHeader>
-                <CardTitle>Properties by City</CardTitle>
+                <CardTitle>Market Activity by City</CardTitle>
+                <CardDescription>Number of active listings in major cities.</CardDescription>
             </CardHeader>
             <CardContent>
                 <ResponsiveContainer width="100%" height={300}>
@@ -103,10 +164,89 @@ export default function Dashboard({ properties }: DashboardProps) {
                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
                         <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
                         <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} allowDecimals={false}/>
-                        <Tooltip content={<CustomTooltip />} cursor={{ fill: 'hsl(var(--muted))' }} />
+                        <Tooltip content={<ChartTooltip formatter={(value:any) => value} />} cursor={{ fill: 'hsl(var(--muted))' }} />
                         <Bar dataKey="properties" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
                     </BarChart>
                 </ResponsiveContainer>
+            </CardContent>
+        </Card>
+
+        {/* Map View */}
+        <Card>
+             <CardHeader>
+                <CardTitle>Property Locations</CardTitle>
+                <CardDescription>Geographic distribution of listings.</CardDescription>
+            </CardHeader>
+            <CardContent className="h-[280px] p-0">
+                <MapView properties={properties} />
+            </CardContent>
+        </Card>
+
+        {/* Avg Price per Sqft Chart */}
+        <Card className="lg:col-span-3">
+            <CardHeader>
+                <CardTitle>Average Price per SqFt by City</CardTitle>
+                <CardDescription>Comparing property value intensity across cities.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <ResponsiveContainer width="100%" height={300}>
+                   <LineChart data={pricePerSqftByCity} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
+                        <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
+                        <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `$${value.toFixed(0)}`} />
+                        <Tooltip content={<ChartTooltip formatter={(value:any) => value.toLocaleString('en-US', { style: 'currency', currency: 'USD' })} />} cursor={{ stroke: 'hsl(var(--primary))', strokeWidth: 2, strokeDasharray: "3 3" }} />
+                        <Line type="monotone" dataKey="avgPps" name="Avg Price/SqFt" stroke="hsl(var(--primary))" strokeWidth={2} dot={{ r: 4, fill: "hsl(var(--primary))" }} activeDot={{ r: 6, fill: "hsl(var(--primary))" }} />
+                   </LineChart>
+                </ResponsiveContainer>
+            </CardContent>
+        </Card>
+
+         {/* Property Status Chart */}
+        <Card>
+            <CardHeader>
+                <CardTitle>Property Status</CardTitle>
+                <CardDescription>Breakdown of current listing statuses.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <ResponsiveContainer width="100%" height={250}>
+                    <PieChart>
+                        <Pie data={propertyStatus} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} label>
+                            {propertyStatus.map((entry, index) => (
+                                <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                            ))}
+                        </Pie>
+                        <Tooltip content={<DonutChartTooltip />} />
+                        <Legend />
+                    </PieChart>
+                </ResponsiveContainer>
+            </CardContent>
+        </Card>
+        
+        {/* Recent Price Drops */}
+        <Card className="lg:col-span-2">
+            <CardHeader>
+                <CardTitle>Recent Price Drops</CardTitle>
+                <CardDescription>The latest properties with reduced prices.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <div className="space-y-4">
+                    {recentPriceDrops.map(property => (
+                        <div key={property.id} className="flex items-center gap-4">
+                           <Avatar className="h-12 w-12 border">
+                             <AvatarImage src={property.image_url} alt={property.address.street} />
+                             <AvatarFallback><Building /></AvatarFallback>
+                           </Avatar>
+                           <div className="flex-1">
+                                <p className="font-semibold truncate">{property.address.street}</p>
+                                <p className="text-sm text-muted-foreground">{property.address.city}</p>
+                           </div>
+                           <div className="text-right">
+                               <p className="font-bold text-primary">{property.current_price.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })}</p>
+                               <p className="text-sm text-red-500 line-through">{property.previous_price?.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })}</p>
+                           </div>
+                        </div>
+                    ))}
+                </div>
             </CardContent>
         </Card>
       </div>

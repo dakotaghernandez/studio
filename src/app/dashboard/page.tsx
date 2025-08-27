@@ -8,7 +8,6 @@ import type { Property } from "@/lib/types"
 import { SidebarProvider, Sidebar, SidebarInset, SidebarTrigger, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from "@/components/ui/sidebar"
 import Dashboard from "@/components/dashboard"
 import MapView from "@/components/map-view"
-import Header from "@/components/header"
 import { LayoutDashboard, List, Building2, User, LifeBuoy } from "lucide-react"
 
 export default function DashboardPage() {
@@ -67,14 +66,7 @@ export default function DashboardPage() {
                         </div>
                     </header>
                     <main className="flex-1 overflow-y-auto p-4 md:p-6 bg-background">
-                       <div className="grid gap-6 lg:grid-cols-2">
-                          <div className="lg:col-span-2">
-                            <Dashboard properties={properties} />
-                          </div>
-                          <div className="lg:col-span-2 h-[500px]">
-                            <MapView properties={properties} />
-                          </div>
-                       </div>
+                       <Dashboard properties={properties} />
                     </main>
                 </div>
             </SidebarInset>
