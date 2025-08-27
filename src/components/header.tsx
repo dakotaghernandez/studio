@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { List, Map, Download, Building2 } from "lucide-react";
 import { SidebarTrigger } from "@/components/ui/sidebar";
@@ -21,8 +22,10 @@ export default function Header({
     <header className="flex items-center justify-between p-4 border-b bg-card h-16 shrink-0">
       <div className="flex items-center gap-2">
         <SidebarTrigger className="md:hidden" />
-        <Building2 className="h-7 w-7 text-primary" />
-        <h1 className="text-2xl font-bold tracking-tight">PropAI</h1>
+        <Link href="/" className="flex items-center gap-2">
+          <Building2 className="h-7 w-7 text-primary" />
+          <h1 className="text-2xl font-bold tracking-tight">PropAI</h1>
+        </Link>
         <span className="text-sm text-muted-foreground mt-1">
           ({propertyCount} properties)
         </span>

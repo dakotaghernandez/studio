@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { Filters } from "@/app/page";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -9,8 +10,11 @@ import {
   SidebarHeader,
   SidebarContent,
   SidebarGroup,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton
 } from "@/components/ui/sidebar";
-import { Building2, DollarSign, MapPin, Waves, Droplets } from "lucide-react";
+import { Building2, DollarSign, MapPin, Waves, Droplets, LayoutDashboard, List } from "lucide-react";
 
 type PropertyFiltersProps = {
   filters: Filters;
@@ -44,12 +48,31 @@ export default function PropertyFilters({
       <SidebarHeader>
         <div className="flex items-center gap-2 p-2">
           <Building2 className="h-8 w-8 text-primary-foreground" />
-          <h2 className="text-xl font-semibold text-primary-foreground">PropAI Filters</h2>
+          <h2 className="text-xl font-semibold text-primary-foreground">PropAI</h2>
         </div>
       </SidebarHeader>
-      <SidebarContent>
+      <SidebarContent className="p-0">
+        <SidebarMenu>
+            <SidebarMenuItem>
+                <Link href="/">
+                    <SidebarMenuButton tooltip="Listings" isActive={true}>
+                        <List />
+                        Listings
+                    </SidebarMenuButton>
+                </Link>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+                <Link href="/dashboard">
+                    <SidebarMenuButton tooltip="Dashboard">
+                        <LayoutDashboard />
+                        Dashboard
+                    </SidebarMenuButton>
+                </Link>
+            </SidebarMenuItem>
+        </SidebarMenu>
         <SidebarGroup>
           <div className="space-y-6 p-2">
+            <h3 className="font-semibold px-2">Filters</h3>
             <div>
               <Label htmlFor="zip" className="flex items-center gap-2 mb-2 text-sm font-medium">
                 <MapPin className="h-4 w-4" />
