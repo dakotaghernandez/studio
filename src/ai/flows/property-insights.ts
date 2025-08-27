@@ -21,7 +21,7 @@ const PropertyInsightsInputSchema = z.object({
 export type PropertyInsightsInput = z.infer<typeof PropertyInsightsInputSchema>;
 
 const PropertyInsightsOutputSchema = z.object({
-  insights: z.string().describe('AI-generated insights or explanations for the property.'),
+  insights: z.string().describe('A bulleted list of AI-generated selling points for the property.'),
 });
 export type PropertyInsightsOutput = z.infer<typeof PropertyInsightsOutputSchema>;
 
@@ -33,12 +33,12 @@ const propertyInsightsPrompt = ai.definePrompt({
   name: 'propertyInsightsPrompt',
   input: {schema: PropertyInsightsInputSchema},
   output: {schema: PropertyInsightsOutputSchema},
-  prompt: `You are an AI real estate expert. Generate insights and explanations for the following property listing based on its description and features.
+  prompt: `You are an AI marketing assistant for a top-tier real estate agent. Your task is to generate compelling selling points for a property based on its description and features.
 
-Description: {{{propertyDescription}}}
-Features: {{{propertyFeatures}}}
+Property Description: {{{propertyDescription}}}
+Property Features: {{{propertyFeatures}}}
 
-Provide clear and concise insights into the property's potential value and key selling points.`,
+Analyze the provided data and generate a bulleted list of 3-4 key selling points. Each point should be concise, persuasive, and highlight a unique benefit to a potential buyer. Frame them as if you are advising the realtor on what to emphasize during a showing or in marketing materials.`,
 });
 
 const propertyInsightsFlow = ai.defineFlow(
