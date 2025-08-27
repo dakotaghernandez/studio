@@ -4,8 +4,9 @@ import Image from "next/image"
 import type { Property } from "@/lib/types"
 import { Card, CardContent, CardHeader, CardFooter } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { BedDouble, Bath, SquareGanttChart, Waves, Droplets, CalendarDays, TrendingDown, AlertTriangle } from "lucide-react"
+import { BedDouble, Bath, SquareGanttChart, Waves, Droplets, CalendarDays, TrendingDown, AlertTriangle, Send } from "lucide-react"
 import AIInsightsDialog from "./ai-insights-dialog"
+import SellerOutreachDialog from "./seller-outreach-dialog"
 import { differenceInDays, parseISO, format } from 'date-fns';
 
 type PropertyCardProps = {
@@ -83,7 +84,8 @@ export default function PropertyCard({ property }: PropertyCardProps) {
         </div>
 
       </CardContent>
-      <CardFooter className="p-4 pt-0">
+      <CardFooter className="p-4 pt-0 flex flex-col gap-2">
+        {showExpirationWarning && <SellerOutreachDialog property={property} />}
         <AIInsightsDialog property={property} />
       </CardFooter>
     </Card>
