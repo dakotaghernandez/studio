@@ -20,6 +20,7 @@ const MIN_PRICE = 0;
 const MAX_PRICE = 5000000;
 
 export default function Home() {
+  const [properties, setProperties] = React.useState<Property[]>([]);
   const [filters, setFilters] = React.useState<Filters>({
     zip: "",
     price: [MIN_PRICE, MAX_PRICE],
@@ -28,13 +29,25 @@ export default function Home() {
   });
 
   const [view, setView] = React.useState<"list" | "map">("list");
-  const [filteredProperties, setFilteredProperties] = React.useState<Property[]>(allProperties);
-  const [loading, setLoading] = React.useState(false);
+  const [filteredProperties, setFilteredProperties] = React.useState<Property[]>([]);
+  const [loading, setLoading] = React.useState(true);
 
   React.useEffect(() => {
-    setLoading(true);
-    const timer = setTimeout(() => {
-      const filtered = allProperties.filter(property => {
+    // Simulate fetching data from an API
+    const fetchProperties = () => {
+      setLoading(true);
+      setTimeout(() => {
+        setProperties(allProperties);
+        setFilteredProperties(allProperties); // Initially show all properties
+        setLoading(false);
+      }, 500); // Simulate network delay
+    };
+    fetchProperties();
+  }, []);
+
+  React.useEffect(() => {
+    if (!loading) {
+      const filtered = properties.filter(property => {
         const [minPrice, maxPrice] = filters.price;
         return (
           (filters.zip === "" || property.address.zip.includes(filters.zip)) &&
@@ -44,11 +57,8 @@ export default function Home() {
         );
       });
       setFilteredProperties(filtered);
-      setLoading(false);
-    }, 500); // Simulate network delay
-
-    return () => clearTimeout(timer);
-  }, [filters]);
+    }
+  }, [filters, properties, loading]);
   
   const handleExportCSV = () => {
     const headers = [
@@ -73,7 +83,7 @@ export default function Home() {
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
-    link.setAttribute("download", "propai_listings.csv");
+    link.setAttribute("download", "digital_forge_listings.csv");
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
