@@ -1,3 +1,4 @@
+
 // This file holds the Genkit flow for generating AI insights for a specific property listing.
 // It defines the input and output schemas, and uses a prompt to generate the insights.
 //
@@ -17,11 +18,20 @@ const PropertyInsightsInputSchema = z.object({
   propertyFeatures: z
     .string()
     .describe('A list of key features of the property to consider.'),
+  currentPrice: z.number().describe('The current asking price of the property.'),
+  previousPrice: z.number().nullable().describe('The previous price of the property, if available.'),
+  yearBuilt: z.number().describe('The year the property was built.'),
+  city: z.string().describe('The city where the property is located.'),
 });
 export type PropertyInsightsInput = z.infer<typeof PropertyInsightsInputSchema>;
 
+const SellingPointSchema = z.object({
+    point: z.string().describe("A single, concise selling point."),
+    icon: z.enum(["TrendingDown", "Building", "CheckCircle", "DollarSign", "Sparkles"]).describe("The most relevant icon for this selling point."),
+});
+
 const PropertyInsightsOutputSchema = z.object({
-  insights: z.string().describe('A bulleted list of AI-generated selling points for the property.'),
+  insights: z.array(SellingPointSchema).describe('A list of AI-generated selling points for the property.'),
 });
 export type PropertyInsightsOutput = z.infer<typeof PropertyInsightsOutputSchema>;
 
@@ -33,12 +43,25 @@ const propertyInsightsPrompt = ai.definePrompt({
   name: 'propertyInsightsPrompt',
   input: {schema: PropertyInsightsInputSchema},
   output: {schema: PropertyInsightsOutputSchema},
-  prompt: `You are an AI marketing assistant for a top-tier real estate agent. Your task is to generate compelling selling points for a property based on its description and features.
+  prompt: `You are an AI assistant for a top-tier real estate agent. Your task is to generate concise, scannable, and actionable selling points for a property that the agent can use for outreach. These should not be a sales pitch to the agent, but rather a set of quick facts to arm them with information.
+
+Analyze the provided data and generate a list of 3-4 key selling points. Each point must be a short, direct statement. For each point, choose the most appropriate icon from the available options.
+
+- If there was a price drop, ALWAYS include a selling point about the price reduction. Use the "TrendingDown" icon.
+- Mention a key positive feature from the description or features list. Use the "Sparkles" icon.
+- Mention the value proposition or a positive financial aspect. Use the "DollarSign" icon.
+- Mention the property's age or construction if it's a positive (e.g., "newly built" or "classic charm"). Use the "Building" icon.
+- Include one other general positive point. Use the "CheckCircle" icon.
 
 Property Description: {{{propertyDescription}}}
 Property Features: {{{propertyFeatures}}}
+Current Price: {{{currentPrice}}}
+Previous Price: {{{previousPrice}}}
+Year Built: {{{yearBuilt}}}
+City: {{{city}}}
 
-Analyze the provided data and generate a bulleted list of 3-4 key selling points. Each point should be concise, persuasive, and highlight a unique benefit to a potential buyer. Frame them as if you are advising the realtor on what to emphasize during a showing or in marketing materials.`,
+Provide the output in the structured format defined by the output schema.
+`,
 });
 
 const propertyInsightsFlow = ai.defineFlow(
