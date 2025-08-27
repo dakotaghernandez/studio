@@ -1,0 +1,114 @@
+"use client";
+
+import type { Filters } from "@/app/page";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
+import {
+  SidebarHeader,
+  SidebarContent,
+  SidebarGroup,
+} from "@/components/ui/sidebar";
+import { Building2, DollarSign, MapPin, Waves, Droplets } from "lucide-react";
+
+type PropertyFiltersProps = {
+  filters: Filters;
+  onFilterChange: React.Dispatch<React.SetStateAction<Filters>>;
+  minPrice: number;
+  maxPrice: number;
+};
+
+export default function PropertyFilters({
+  filters,
+  onFilterChange,
+  minPrice,
+  maxPrice,
+}: PropertyFiltersProps) {
+  const handlePriceChange = (value: number[]) => {
+    onFilterChange((prev) => ({ ...prev, price: [value[0], value[1]] }));
+  };
+
+  const formatCurrency = (value: number) => {
+    if (value >= 1000000) {
+      return `$${(value / 1000000).toFixed(1)}M`;
+    }
+    if (value >= 1000) {
+      return `$${Math.round(value / 1000)}k`;
+    }
+    return `$${value}`;
+  };
+
+  return (
+    <>
+      <SidebarHeader>
+        <div className="flex items-center gap-2 p-2">
+          <Building2 className="h-8 w-8 text-primary-foreground" />
+          <h2 className="text-xl font-semibold text-primary-foreground">PropAI Filters</h2>
+        </div>
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarGroup>
+          <div className="space-y-6 p-2">
+            <div>
+              <Label htmlFor="zip" className="flex items-center gap-2 mb-2 text-sm font-medium">
+                <MapPin className="h-4 w-4" />
+                Zip Code
+              </Label>
+              <Input
+                id="zip"
+                placeholder="e.g. 33139"
+                value={filters.zip}
+                onChange={(e) => onFilterChange(prev => ({ ...prev, zip: e.target.value }))}
+                className="bg-sidebar-accent border-sidebar-border focus:ring-ring"
+              />
+            </div>
+
+            <div>
+              <Label className="flex items-center gap-2 mb-2 text-sm font-medium">
+                <DollarSign className="h-4 w-4" />
+                Price Range
+              </Label>
+              <Slider
+                min={minPrice}
+                max={maxPrice}
+                step={50000}
+                value={filters.price}
+                onValueChange={handlePriceChange}
+              />
+              <div className="flex justify-between text-xs text-muted-foreground mt-2">
+                <span>{formatCurrency(filters.price[0])}</span>
+                <span>{formatCurrency(filters.price[1])}</span>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <Label htmlFor="waterview" className="flex items-center gap-2 font-medium">
+                   <Waves className="h-4 w-4" />
+                  Waterview
+                </Label>
+                <Switch
+                  id="waterview"
+                  checked={filters.waterview}
+                  onCheckedChange={(checked) => onFilterChange(prev => ({ ...prev, waterview: checked }))}
+                />
+              </div>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="pool" className="flex items-center gap-2 font-medium">
+                  <Droplets className="h-4 w-4" />
+                  Pool
+                </Label>
+                <Switch
+                  id="pool"
+                  checked={filters.pool}
+                  onCheckedChange={(checked) => onFilterChange(prev => ({ ...prev, pool: checked }))}
+                />
+              </div>
+            </div>
+          </div>
+        </SidebarGroup>
+      </SidebarContent>
+    </>
+  );
+}
