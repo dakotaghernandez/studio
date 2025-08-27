@@ -5,7 +5,7 @@ import Image from "next/image"
 import type { Property } from "@/lib/types"
 import { Card, CardContent, CardHeader, CardFooter } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { BedDouble, Bath, SquareGanttChart, Waves, Droplets, CalendarDays, TrendingDown, AlertTriangle, Send } from "lucide-react"
+import { BedDouble, Bath, SquareGanttChart, Waves, Droplets, CalendarDays, TrendingDown, TrendingUp, AlertTriangle, Send } from "lucide-react"
 import AIInsightsDialog from "./ai-insights-dialog"
 import SellerOutreachDialog from "./seller-outreach-dialog"
 import { differenceInDays, parseISO, format } from 'date-fns';
@@ -56,12 +56,20 @@ export default function PropertyCard({ property }: PropertyCardProps) {
       <CardContent className="p-4 flex-grow">
         <div className="flex justify-between items-start">
             <p className="text-3xl font-bold text-foreground">{formatCurrency(property.current_price)}</p>
-            {property.previous_price && (
-                <div className="flex items-center text-sm text-red-400">
-                    <TrendingDown className="h-4 w-4 mr-1" />
-                    <span className="line-through">{formatCurrency(property.previous_price)}</span>
-                </div>
-            )}
+            <div className="text-right">
+              {property.previous_price && property.previous_price > property.current_price && (
+                  <div className="flex items-center text-sm text-red-400">
+                      <TrendingDown className="h-4 w-4 mr-1" />
+                      <span className="line-through">{formatCurrency(property.previous_price)}</span>
+                  </div>
+              )}
+              {property.previous_price && property.previous_price < property.current_price && (
+                  <div className="flex items-center text-sm text-blue-400">
+                      <TrendingUp className="h-4 w-4 mr-1" />
+                      <span className="line-through">{formatCurrency(property.previous_price)}</span>
+                  </div>
+              )}
+            </div>
         </div>
 
         <p className="text-md font-medium text-foreground/90">{property.address.street}</p>
