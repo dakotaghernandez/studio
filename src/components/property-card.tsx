@@ -37,7 +37,7 @@ export default function PropertyCard({ property }: PropertyCardProps) {
       )}
       <CardHeader className="p-0 relative">
         <Image
-          src={property.image_url}
+          src={`https://placehold.co/800x600/E2E8F0/AAAAAA?text=House`}
           alt={`Image of ${property.address.street}`}
           width={800}
           height={600}
