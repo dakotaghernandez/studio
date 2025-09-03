@@ -52,7 +52,7 @@ export default function LoginPage() {
             </div>
             <Card className="w-full max-w-sm border-border/60 bg-secondary/30">
                 <CardHeader className="text-center">
-                    <CardTitle className="text-2xl">Agent Login</CardTitle>
+                    <CardTitle className="text-2xl">Broker Login</CardTitle>
                     <CardDescription>Enter your credentials to access the platform.</CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -74,7 +74,7 @@ export default function LoginPage() {
                             <Input
                                 id="password"
                                 type="password"
-                                placeholder="password123"
+                                placeholder="••••••••"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
                                 required
