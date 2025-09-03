@@ -55,7 +55,7 @@ export default function PropertyFilters({
       <SidebarContent className="p-0">
         <SidebarMenu>
             <SidebarMenuItem>
-                <Link href="/">
+                <Link href="/dashboard">
                     <SidebarMenuButton tooltip="Dashboard">
                         <LayoutDashboard />
                         Dashboard

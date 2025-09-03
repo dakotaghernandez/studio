@@ -15,12 +15,12 @@ export default function AccountPage() {
         <Sidebar variant="sidebar" collapsible="icon" className="border-r border-border/20 bg-card text-card-foreground shadow-lg">
             <div className="flex flex-col h-full p-2">
               <div className="flex items-center gap-2 p-2">
-                <Building2 className="h-8 w-8 text-primary-foreground" />
+                <Building2 className="h-8 w-8 text-primary" />
                 <h2 className="text-xl font-semibold text-primary-foreground">Digital Forge</h2>
               </div>
               <SidebarMenu className="mt-4">
                   <SidebarMenuItem>
-                      <Link href="/">
+                      <Link href="/dashboard">
                           <SidebarMenuButton tooltip="Dashboard">
                               <LayoutDashboard />
                               Dashboard
@@ -83,7 +83,7 @@ export default function AccountPage() {
                             <CardHeader>
                                 <CardTitle>Subscription</CardTitle>
                                 <CardDescription>Manage your billing and subscription details.</CardDescription>
-                            </CardHeader>
+                            </Header>
                             <CardContent className="space-y-4">
                                <div className="flex justify-between items-center p-4 bg-muted rounded-lg">
                                     <div>
