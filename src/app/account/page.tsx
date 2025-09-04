@@ -83,7 +83,7 @@ export default function AccountPage() {
                             <CardHeader>
                                 <CardTitle>Subscription</CardTitle>
                                 <CardDescription>Manage your billing and subscription details.</CardDescription>
-                            </Header>
+                            </CardHeader>
                             <CardContent className="space-y-4">
                                <div className="flex justify-between items-center p-4 bg-muted rounded-lg">
                                     <div>
@@ -102,7 +102,7 @@ export default function AccountPage() {
                             <CardHeader>
                                 <CardTitle>Notification Settings</CardTitle>
                                 <CardDescription>Choose what you want to be notified about.</CardDescription>
-                            </Header>
+                            </CardHeader>
                             <CardContent className="space-y-4">
                                 <div className="flex items-center justify-between">
                                     <Label htmlFor="listing-alerts" className="flex flex-col gap-1">
