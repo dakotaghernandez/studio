@@ -102,7 +102,7 @@ export default function AccountPage() {
                             <CardHeader>
                                 <CardTitle>Notification Settings</CardTitle>
                                 <CardDescription>Choose what you want to be notified about.</CardDescription>
-                            </CardHeader>
+                            </Header>
                             <CardContent className="space-y-4">
                                 <div className="flex items-center justify-between">
                                     <Label htmlFor="listing-alerts" className="flex flex-col gap-1">
