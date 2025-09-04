@@ -19,7 +19,7 @@ export default function DashboardPage() {
     React.useEffect(() => {
         const token = localStorage.getItem('user_token');
         if (!token) {
-            router.replace('/login');
+            router.replace('/');
         } else {
             // Simulate fetching data from an API
             const fetchProperties = () => {
