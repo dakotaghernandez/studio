@@ -93,7 +93,7 @@ export default function ListingsPage() {
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
-    link.setAttribute("download", "digital_forge_listings.csv");
+    link.setAttribute("download", "prop_ai_listings.csv");
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

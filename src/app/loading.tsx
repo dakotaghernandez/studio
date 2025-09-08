@@ -7,7 +7,7 @@ export default function Loading() {
       <div className="flex animate-flash items-center gap-4">
         <Building2 className="h-16 w-16 text-primary" />
         <h1 className="text-4xl font-bold tracking-wider text-foreground">
-          Digital Forge
+          PropAI
         </h1>
       </div>
     </div>
