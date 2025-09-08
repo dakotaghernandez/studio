@@ -23,7 +23,7 @@ export default function LoginPage() {
 
         // Simulate API call
         setTimeout(() => {
-            if ((email === "agent@digitalforge.com" && password === "password123") || (email === "Jeff.sallyloveteam@gmail.com" && password === "Jedi1952!")) {
+            if ((email === "agent@digitalforge.com" && password === "password123") || (email === "Jeff.sallyloveteam@gmail.com" && password === "Jedi1952!") || (email === "test@test.com" && password === "admin")) {
                 // In a real app, you'd get a token from your auth provider
                 localStorage.setItem("user_token", "dummy_token");
                 toast({
