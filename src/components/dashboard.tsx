@@ -214,7 +214,7 @@ export default function Dashboard({ properties: initialProperties }: DashboardPr
                 propertyArray = jsonData;
             } 
             else if (typeof jsonData === 'object' && jsonData !== null) {
-                const possibleKeys = ['properties', 'listings', 'results', 'data', 'value'];
+                const possibleKeys = ['value', 'properties', 'listings', 'results', 'data'];
                 const foundKey = possibleKeys.find(key => Array.isArray(jsonData[key]));
                 if (foundKey) {
                     propertyArray = jsonData[foundKey];
@@ -497,3 +497,5 @@ export default function Dashboard({ properties: initialProperties }: DashboardPr
     </div>
   );
 }
+
+    
