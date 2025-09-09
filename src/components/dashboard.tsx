@@ -79,11 +79,11 @@ const SearchSkeleton = () => (
 );
 
 
-export default function Dashboard({ properties }: DashboardProps) {
+export default function Dashboard({ properties: initialProperties }: DashboardProps) {
+  const [properties, setProperties] = useState<Property[]>(initialProperties);
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearching, setIsSearching] = useState(false);
-  const [searchResults, setSearchResults] = useState<Property[] | null>(null);
-  const [searchMeta, setSearchMeta] = useState<PropertySearchOutput | null>(null);
+  const [lastSearchResults, setLastSearchResults] = useState<{ properties: Property[], metadata: PropertySearchOutput } | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
@@ -128,7 +128,7 @@ export default function Dashboard({ properties }: DashboardProps) {
     }, {} as Record<string, { totalPPS: number, count: number }>);
 
     return Object.entries(cities)
-        .map(([name, data]) => ({ name, avgPps: data.totalPPS / data.count }))
+        .map(([name, data]) => ({ name: name, avgPps: data.totalPPS / data.count }))
         .sort((a,b) => b.avgPps - a.avgPps);
   }, [properties]);
 
@@ -161,12 +161,10 @@ export default function Dashboard({ properties }: DashboardProps) {
     e.preventDefault();
     if (!searchQuery) return;
     setIsSearching(true);
-    setSearchResults(null);
-    setSearchMeta(null);
+    setLastSearchResults(null);
 
     try {
       const filters = await searchProperties({ query: searchQuery });
-      setSearchMeta(filters);
 
       const filtered = properties.filter(property => {
         return (
@@ -177,7 +175,7 @@ export default function Dashboard({ properties }: DashboardProps) {
           (!filters.pool || property.features.pool_private === filters.pool)
         );
       });
-      setSearchResults(filtered);
+      setLastSearchResults({ properties: filtered, metadata: filters });
 
     } catch (error) {
       console.error("Failed to perform natural language search:", error);
@@ -196,8 +194,6 @@ export default function Dashboard({ properties }: DashboardProps) {
     if (!file) return;
 
     setIsUploading(true);
-    setSearchResults(null);
-    setSearchMeta(null);
 
     const reader = new FileReader();
     reader.onload = (e) => {
@@ -221,11 +217,10 @@ export default function Dashboard({ properties }: DashboardProps) {
             }
 
             if (propertyArray) {
-                setSearchMeta({ originalQuery: `Imported from ${file.name}` });
-                setSearchResults(propertyArray);
+                setProperties(prev => [...prev, ...propertyArray!]);
                 toast({
                     title: "Import Successful",
-                    description: `Found ${propertyArray.length} properties in the file.`,
+                    description: `Added ${propertyArray.length} new properties to the dashboard.`,
                 });
             } else {
                 throw new Error("JSON file is not in the expected format. It should be an array of properties, or an object containing a property array (e.g., 'properties', 'listings').");
@@ -331,15 +326,15 @@ export default function Dashboard({ properties }: DashboardProps) {
                         disabled={isSearching}
                     />
                     <Button type="submit" disabled={isSearching || !searchQuery}>
-                        {isSearching && !isUploading ? "Searching..." : "Search"}
+                        {isSearching ? "Searching..." : "Search"}
                         {!isSearching && <Search className="ml-2 h-4 w-4" />}
                     </Button>
                 </form>
 
-                {isSearching && !isUploading && <SearchSkeleton />}
+                {isSearching && <SearchSkeleton />}
                 
-                {!isSearching && !isUploading && searchResults && searchMeta && (
-                    <SearchResults properties={searchResults} metadata={searchMeta} />
+                {!isSearching && lastSearchResults && (
+                    <SearchResults properties={lastSearchResults.properties} metadata={lastSearchResults.metadata} />
                 )}
             </CardContent>
         </Card>
@@ -351,7 +346,7 @@ export default function Dashboard({ properties }: DashboardProps) {
                   <FileUp className="h-6 w-6 text-primary" />
                   Import Listings from File
                 </CardTitle>
-                <CardDescription>Upload a JSON file with property data to add new listings to the platform.</CardDescription>
+                <CardDescription>Upload a JSON file with property data to add new listings to the dashboard.</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="flex items-center gap-2 p-4 border-2 border-dashed border-border rounded-lg">
@@ -495,7 +490,3 @@ export default function Dashboard({ properties }: DashboardProps) {
     </div>
   );
 }
-
-    
-
-    
