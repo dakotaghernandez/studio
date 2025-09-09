@@ -196,47 +196,60 @@ export default function Dashboard({ properties }: DashboardProps) {
     if (!file) return;
 
     setIsUploading(true);
-    setIsSearching(true); // Use same skeleton for loading state
     setSearchResults(null);
     setSearchMeta(null);
 
-    const formData = new FormData();
-    formData.append('file', file);
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        try {
+            const text = e.target?.result as string;
+            const jsonData = JSON.parse(text);
 
-    try {
-      const response = await fetch('/api/extract-listings', {
-        method: 'POST',
-        body: formData,
-      });
+            // Basic validation
+            if (Array.isArray(jsonData)) {
+                setSearchMeta({ originalQuery: `Imported from ${file.name}` });
+                setSearchResults(jsonData);
+                toast({
+                    title: "Import Successful",
+                    description: `Found ${jsonData.length} properties in the file.`,
+                });
+            } else {
+                throw new Error("JSON file is not in the expected format (array of properties).");
+            }
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to extract listings.');
-      }
-      
-      const extractedData = await response.json();
-      
-      setSearchMeta({ originalQuery: `Extracted from ${file.name}` });
-      setSearchResults(extractedData.listings);
+        } catch (error) {
+            console.error('JSON parsing failed:', error);
+            toast({
+                variant: "destructive",
+                title: "Import Failed",
+                description: (error as Error).message || "Could not process the JSON file.",
+            });
+        } finally {
+            setIsUploading(false);
+            if (fileInputRef.current) {
+                fileInputRef.current.value = ""; // Reset file input
+            }
+        }
+    };
+    
+    reader.onerror = () => {
+        toast({
+            variant: "destructive",
+            title: "File Error",
+            description: "Could not read the selected file.",
+        });
+        setIsUploading(false);
+    };
 
-      toast({
-        title: "Extraction Successful",
-        description: `Found ${extractedData.listings.length} properties in the PDF.`,
-      });
-
-    } catch (error) {
-      console.error('Upload failed:', error);
-      toast({
-        variant: "destructive",
-        title: "Upload Failed",
-        description: (error as Error).message || "Could not process the PDF file.",
-      });
-    } finally {
-      setIsUploading(false);
-      setIsSearching(false);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = ""; // Reset file input
-      }
+    if (file.type === "application/json") {
+        reader.readAsText(file);
+    } else {
+        toast({
+            variant: "destructive",
+            title: "Invalid File Type",
+            description: "Please upload a valid JSON file.",
+        });
+        setIsUploading(false);
     }
   };
 
@@ -309,7 +322,7 @@ export default function Dashboard({ properties }: DashboardProps) {
                     </Button>
                 </form>
 
-                {(isSearching || isUploading) && <SearchSkeleton />}
+                {isSearching && !isUploading && <SearchSkeleton />}
                 
                 {!isSearching && !isUploading && searchResults && searchMeta && (
                     <SearchResults properties={searchResults} metadata={searchMeta} />
@@ -317,27 +330,27 @@ export default function Dashboard({ properties }: DashboardProps) {
             </CardContent>
         </Card>
 
-        {/* PDF Upload Card */}
+        {/* JSON Upload Card */}
         <Card className="lg:col-span-1 bg-secondary/30 border-border/60">
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <FileUp className="h-6 w-6 text-primary" />
-                  Import Listings from PDF
+                  Import Listings from File
                 </CardTitle>
-                <CardDescription>Upload a PDF with property data to add new listings to the platform.</CardDescription>
+                <CardDescription>Upload a JSON file with property data to add new listings to the platform.</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="flex items-center gap-2 p-4 border-2 border-dashed border-border rounded-lg">
                   <Input 
-                      id="pdf-upload"
+                      id="json-upload"
                       type="file"
-                      accept=".pdf"
+                      accept=".json"
                       ref={fileInputRef}
                       onChange={handleFileChange}
-                      disabled={isUploading || isSearching}
+                      disabled={isUploading}
                       className="text-muted-foreground file:text-foreground file:bg-muted file:rounded-md file:px-2 file:py-1 file:border-0 hover:file:bg-primary/20"
                   />
-                  <Button onClick={() => fileInputRef.current?.click()} disabled={isUploading || isSearching}>
+                  <Button onClick={() => fileInputRef.current?.click()} disabled={isUploading}>
                       {isUploading ? "Uploading..." : "Upload"}
                   </Button>
               </div>
@@ -468,3 +481,5 @@ export default function Dashboard({ properties }: DashboardProps) {
     </div>
   );
 }
+
+    
