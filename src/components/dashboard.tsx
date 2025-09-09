@@ -205,16 +205,30 @@ export default function Dashboard({ properties }: DashboardProps) {
             const text = e.target?.result as string;
             const jsonData = JSON.parse(text);
 
-            // Basic validation
+            let propertyArray: Property[] | undefined;
+
+            // Check if the root is an array
             if (Array.isArray(jsonData)) {
+                propertyArray = jsonData;
+            } 
+            // If it's an object, check for common keys that might contain the array
+            else if (typeof jsonData === 'object' && jsonData !== null) {
+                const possibleKeys = ['properties', 'listings', 'results', 'data'];
+                const foundKey = possibleKeys.find(key => Array.isArray(jsonData[key]));
+                if (foundKey) {
+                    propertyArray = jsonData[foundKey];
+                }
+            }
+
+            if (propertyArray) {
                 setSearchMeta({ originalQuery: `Imported from ${file.name}` });
-                setSearchResults(jsonData);
+                setSearchResults(propertyArray);
                 toast({
                     title: "Import Successful",
-                    description: `Found ${jsonData.length} properties in the file.`,
+                    description: `Found ${propertyArray.length} properties in the file.`,
                 });
             } else {
-                throw new Error("JSON file is not in the expected format (array of properties).");
+                throw new Error("JSON file is not in the expected format. It should be an array of properties, or an object containing a property array (e.g., 'properties', 'listings').");
             }
 
         } catch (error) {
@@ -451,7 +465,7 @@ export default function Dashboard({ properties }: DashboardProps) {
         </Card>
         
         {/* Recent Price Drops */}
-        <Card className="lg:col-span-2 bg-secondary/30 border-border/60">
+        <Card className="lg-col-span-2 bg-secondary/30 border-border/60">
             <CardHeader>
                 <CardTitle>Recent Price Drops</CardTitle>
                 <CardDescription>The latest properties with reduced prices.</CardDescription>
@@ -481,5 +495,7 @@ export default function Dashboard({ properties }: DashboardProps) {
     </div>
   );
 }
+
+    
 
     
