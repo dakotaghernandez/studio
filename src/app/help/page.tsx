@@ -16,7 +16,7 @@ export default function HelpPage() {
             <div className="flex flex-col h-full p-2">
               <div className="flex items-center gap-2 p-2">
                 <Building2 className="h-8 w-8 text-primary" />
-                <h2 className="text-xl font-semibold text-primary-foreground">PropAI</h2>
+                <h2 className="text-xl font-semibold text-primary-foreground">Digital Forge</h2>
               </div>
               <SidebarMenu className="mt-4">
                   <SidebarMenuItem>

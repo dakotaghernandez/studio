@@ -7,7 +7,7 @@ import { Inter } from 'next/font/google';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'PropAI',
+  title: 'Digital Forge',
   description: 'A Real Estate AI Platform',
 };
 

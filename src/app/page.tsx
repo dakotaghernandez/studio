@@ -47,7 +47,7 @@ export default function LoginPage() {
             <div className="absolute top-8 flex items-center gap-4 text-center">
                  <Building2 className="h-10 w-10 text-primary" />
                  <h1 className="text-4xl font-bold tracking-wider text-foreground">
-                    PropAI
+                    Digital Forge
                 </h1>
             </div>
             <Card className="w-full max-w-sm border-border/60 bg-secondary/30">
