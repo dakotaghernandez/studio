@@ -214,7 +214,7 @@ export default function Dashboard({ properties: initialProperties }: DashboardPr
                 propertyArray = jsonData;
             } 
             else if (typeof jsonData === 'object' && jsonData !== null) {
-                const possibleKeys = ['properties', 'listings', 'results', 'data'];
+                const possibleKeys = ['properties', 'listings', 'results', 'data', 'value'];
                 const foundKey = possibleKeys.find(key => Array.isArray(jsonData[key]));
                 if (foundKey) {
                     propertyArray = jsonData[foundKey];
@@ -222,13 +222,15 @@ export default function Dashboard({ properties: initialProperties }: DashboardPr
             }
 
             if (propertyArray) {
+                // In a real app, you'd want to validate each property object with Zod or similar
                 setProperties(prev => [...prev, ...propertyArray!]);
+                setLastSearchResults(null); // Clear previous search results
                 toast({
                     title: "Import Successful",
                     description: `Added ${propertyArray.length} new properties to the dashboard dataset.`,
                 });
             } else {
-                throw new Error("JSON file is not in the expected format. It should be an array of properties, or an object containing a property array (e.g., 'properties', 'listings').");
+                 throw new Error("JSON file is not in the expected format. It should be an array of properties, or an object containing a property array (e.g., under a 'properties' or 'listings' key).");
             }
 
         } catch (error) {
@@ -495,4 +497,3 @@ export default function Dashboard({ properties: initialProperties }: DashboardPr
     </div>
   );
 }
-

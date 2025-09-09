@@ -1,0 +1,85 @@
+
+{
+  "value": [
+    {
+      "id": "MLS_1001",
+      "source_website": "sunshinemls.com",
+      "source_type": "mls",
+      "mls_vls_number": "R10987654",
+      "current_price": 415000,
+      "previous_price": 425000,
+      "address": {
+        "street": "255 Grand Canal St",
+        "city": "The Villages",
+        "state": "FL",
+        "zip": "32162"
+      },
+      "features": {
+        "bedrooms": 2,
+        "bathrooms": 2,
+        "sqft": 1650,
+        "waterview": true,
+        "pool_private": false
+      },
+      "list_date": "2025-05-10T00:00:00Z",
+      "sold_date": null,
+      "agent": {
+        "name": "Linda Smith",
+        "brokerage": "Florida Real Estate Pros"
+      },
+      "property_facts": {
+        "year_built": 2014,
+        "lot_size": 6000,
+        "taxes": 4800
+      },
+      "geo": {
+        "latitude": 28.9311,
+        "longitude": -81.9755
+      },
+      "description": "Desirable waterfront villa on a grand canal. Enjoy peaceful mornings from your lanai. This well-maintained home is ready for its new owner.",
+      "status": "active",
+      "expires_at": "2025-11-10T00:00:00Z",
+      "image_url": "https://picsum.photos/seed/101/800/600"
+    },
+    {
+      "id": "MLS_2002",
+      "source_website": "ocalarealtors.org",
+      "source_type": "mls",
+      "mls_vls_number": "OM654321",
+      "current_price": 520000,
+      "previous_price": null,
+      "address": {
+        "street": "810 Equestrian Way",
+        "city": "Ocala",
+        "state": "FL",
+        "zip": "34482"
+      },
+      "features": {
+        "bedrooms": 3,
+        "bathrooms": 2.5,
+        "sqft": 2200,
+        "waterview": false,
+        "pool_private": true
+      },
+      "list_date": "2025-08-01T00:00:00Z",
+      "sold_date": null,
+      "agent": {
+        "name": "John Davis",
+        "brokerage": "Horse Country Properties"
+      },
+      "property_facts": {
+        "year_built": 2019,
+        "lot_size": 43560,
+        "taxes": 6100
+      },
+      "geo": {
+        "latitude": 29.1123,
+        "longitude": -82.2345
+      },
+      "description": "Mini-farm property perfect for horse enthusiasts. Includes a small barn and fenced pasture. The home features a split floor plan and a refreshing screen-enclosed pool.",
+      "status": "active",
+      "expires_at": "2026-02-01T00:00:00Z",
+      "image_url": "https://picsum.photos/seed/102/800/600"
+    }
+  ]
+}
