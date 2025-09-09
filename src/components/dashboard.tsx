@@ -5,7 +5,7 @@ import type { Property } from "@/lib/types";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LineChart, Line, PieChart, Pie, Cell } from 'recharts';
 import { TrendingDown, AlertTriangle, Home, DollarSign, ArrowDown, Building, Search, Bot, FileUp } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useRef } from "react";
 import { differenceInDays, parseISO } from "date-fns";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import MapView from "./map-view";
@@ -84,6 +84,8 @@ export default function Dashboard({ properties }: DashboardProps) {
   const [isSearching, setIsSearching] = useState(false);
   const [searchResults, setSearchResults] = useState<Property[] | null>(null);
   const [searchMeta, setSearchMeta] = useState<PropertySearchOutput | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
   const stats = useMemo(() => {
@@ -126,7 +128,7 @@ export default function Dashboard({ properties }: DashboardProps) {
     }, {} as Record<string, { totalPPS: number, count: number }>);
 
     return Object.entries(cities)
-        .map(([name, data]) => ({ name, avgPps: data.totalPPS / data.count }))
+        .map(([name, data]) => ({ name, data.totalPPS / data.count }))
         .sort((a,b) => b.avgPps - a.avgPps);
   }, [properties]);
 
@@ -188,6 +190,56 @@ export default function Dashboard({ properties }: DashboardProps) {
       setIsSearching(false);
     }
   };
+
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setIsUploading(true);
+    setIsSearching(true); // Use same skeleton for loading state
+    setSearchResults(null);
+    setSearchMeta(null);
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      const response = await fetch('/api/extract-listings', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to extract listings.');
+      }
+      
+      const extractedData = await response.json();
+      
+      setSearchMeta({ originalQuery: `Extracted from ${file.name}` });
+      setSearchResults(extractedData.listings);
+
+      toast({
+        title: "Extraction Successful",
+        description: `Found ${extractedData.listings.length} properties in the PDF.`,
+      });
+
+    } catch (error) {
+      console.error('Upload failed:', error);
+      toast({
+        variant: "destructive",
+        title: "Upload Failed",
+        description: (error as Error).message || "Could not process the PDF file.",
+      });
+    } finally {
+      setIsUploading(false);
+      setIsSearching(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = ""; // Reset file input
+      }
+    }
+  };
+
 
   return (
     <div className="grid gap-6 auto-rows-max">
@@ -252,14 +304,14 @@ export default function Dashboard({ properties }: DashboardProps) {
                         disabled={isSearching}
                     />
                     <Button type="submit" disabled={isSearching || !searchQuery}>
-                        {isSearching ? "Searching..." : "Search"}
+                        {isSearching && !isUploading ? "Searching..." : "Search"}
                         {!isSearching && <Search className="ml-2 h-4 w-4" />}
                     </Button>
                 </form>
 
-                {isSearching && <SearchSkeleton />}
+                {(isSearching || isUploading) && <SearchSkeleton />}
                 
-                {!isSearching && searchResults && searchMeta && (
+                {!isSearching && !isUploading && searchResults && searchMeta && (
                     <SearchResults properties={searchResults} metadata={searchMeta} />
                 )}
             </CardContent>
@@ -270,7 +322,7 @@ export default function Dashboard({ properties }: DashboardProps) {
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <FileUp className="h-6 w-6 text-primary" />
-                  Import Listings
+                  Import Listings from PDF
                 </CardTitle>
                 <CardDescription>Upload a PDF with property data to add new listings to the platform.</CardDescription>
             </CardHeader>
@@ -280,14 +332,15 @@ export default function Dashboard({ properties }: DashboardProps) {
                       id="pdf-upload"
                       type="file"
                       accept=".pdf"
-                      disabled
-                      className="cursor-not-allowed"
+                      ref={fileInputRef}
+                      onChange={handleFileChange}
+                      disabled={isUploading || isSearching}
+                      className="text-muted-foreground file:text-foreground file:bg-muted file:rounded-md file:px-2 file:py-1 file:border-0 hover:file:bg-primary/20"
                   />
-                  <Button disabled className="cursor-not-allowed">
-                      Upload PDF
+                  <Button onClick={() => fileInputRef.current?.click()} disabled={isUploading || isSearching}>
+                      {isUploading ? "Uploading..." : "Upload"}
                   </Button>
               </div>
-              <p className="text-xs text-muted-foreground mt-2">Note: This is a placeholder for demonstration. PDF processing is not implemented.</p>
             </CardContent>
         </Card>
       </div>
