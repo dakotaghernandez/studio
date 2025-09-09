@@ -4,7 +4,7 @@
 import type { Property } from "@/lib/types";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LineChart, Line, PieChart, Pie, Cell } from 'recharts';
-import { TrendingDown, AlertTriangle, Home, DollarSign, ArrowDown, Building, Search, Bot } from "lucide-react";
+import { TrendingDown, AlertTriangle, Home, DollarSign, ArrowDown, Building, Search, Bot, FileUp } from "lucide-react";
 import { useMemo, useState } from "react";
 import { differenceInDays, parseISO } from "date-fns";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
@@ -233,36 +233,64 @@ export default function Dashboard({ properties }: DashboardProps) {
         </Card>
       </div>
 
-       {/* Natural Language Search */}
-      <Card className="lg:col-span-3 bg-secondary/30 border-border/60">
-          <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Bot className="h-6 w-6 text-primary" />
-                Natural Language Search
-              </CardTitle>
-              <CardDescription>Use AI to search for properties with a simple sentence.</CardDescription>
-          </CardHeader>
-          <CardContent>
-              <form onSubmit={handleSearch} className="flex items-center gap-2">
-                  <Input 
-                      placeholder="e.g., Show me homes in The Villages with a pool under $500k"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      disabled={isSearching}
-                  />
-                  <Button type="submit" disabled={isSearching || !searchQuery}>
-                      {isSearching ? "Searching..." : "Search"}
-                      {!isSearching && <Search className="ml-2 h-4 w-4" />}
-                  </Button>
-              </form>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Natural Language Search */}
+        <Card className="lg:col-span-1 bg-secondary/30 border-border/60">
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Bot className="h-6 w-6 text-primary" />
+                  Natural Language Search
+                </CardTitle>
+                <CardDescription>Use AI to search for properties with a simple sentence.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <form onSubmit={handleSearch} className="flex items-center gap-2">
+                    <Input 
+                        placeholder="e.g., Show me homes in The Villages with a pool under $500k"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        disabled={isSearching}
+                    />
+                    <Button type="submit" disabled={isSearching || !searchQuery}>
+                        {isSearching ? "Searching..." : "Search"}
+                        {!isSearching && <Search className="ml-2 h-4 w-4" />}
+                    </Button>
+                </form>
 
-              {isSearching && <SearchSkeleton />}
-              
-              {!isSearching && searchResults && searchMeta && (
-                  <SearchResults properties={searchResults} metadata={searchMeta} />
-              )}
-          </CardContent>
-      </Card>
+                {isSearching && <SearchSkeleton />}
+                
+                {!isSearching && searchResults && searchMeta && (
+                    <SearchResults properties={searchResults} metadata={searchMeta} />
+                )}
+            </CardContent>
+        </Card>
+
+        {/* PDF Upload Card */}
+        <Card className="lg:col-span-1 bg-secondary/30 border-border/60">
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <FileUp className="h-6 w-6 text-primary" />
+                  Import Listings
+                </CardTitle>
+                <CardDescription>Upload a PDF with property data to add new listings to the platform.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="flex items-center gap-2 p-4 border-2 border-dashed border-border rounded-lg">
+                  <Input 
+                      id="pdf-upload"
+                      type="file"
+                      accept=".pdf"
+                      disabled
+                      className="cursor-not-allowed"
+                  />
+                  <Button disabled className="cursor-not-allowed">
+                      Upload PDF
+                  </Button>
+              </div>
+              <p className="text-xs text-muted-foreground mt-2">Note: This is a placeholder for demonstration. PDF processing is not implemented.</p>
+            </CardContent>
+        </Card>
+      </div>
 
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
