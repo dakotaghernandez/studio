@@ -31,24 +31,29 @@ export default function SearchResults({ properties, metadata }: SearchResultsPro
        </h3>
        <ScrollArea className="h-72 w-full pr-4">
             <div className="space-y-4">
-                {properties.map(property => (
-                   <Link href="/listings" key={property.id} className="block">
-                     <div className="flex items-center gap-4 p-2 rounded-md hover:bg-secondary/50 border border-transparent hover:border-border transition-colors">
-                        <Avatar className="h-14 w-14 rounded-lg border-2 border-border">
-                            <AvatarImage src={property.image_url} alt={property.address.street} />
-                            <AvatarFallback><Building /></AvatarFallback>
-                        </Avatar>
-                        <div className="flex-1">
-                            <p className="font-semibold truncate">{property.address.street}</p>
-                            <p className="text-sm text-muted-foreground">{property.address.city}, {property.address.state}</p>
+                {properties.map(property => {
+                   if (!property || !property.address) {
+                       return null; // Skip rendering if property or address is missing
+                   }
+                   return (
+                       <Link href="/listings" key={property.id} className="block">
+                         <div className="flex items-center gap-4 p-2 rounded-md hover:bg-secondary/50 border border-transparent hover:border-border transition-colors">
+                            <Avatar className="h-14 w-14 rounded-lg border-2 border-border">
+                                <AvatarImage src={property.image_url} alt={property.address.street} />
+                                <AvatarFallback><Building /></AvatarFallback>
+                            </Avatar>
+                            <div className="flex-1">
+                                <p className="font-semibold truncate">{property.address.street}</p>
+                                <p className="text-sm text-muted-foreground">{property.address.city}, {property.address.state}</p>
+                            </div>
+                            <div className="text-right">
+                                <p className="font-bold text-foreground">{property.current_price.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })}</p>
+                                <p className="text-sm text-muted-foreground">{property.features.sqft.toLocaleString()} sqft</p>
+                            </div>
                         </div>
-                        <div className="text-right">
-                            <p className="font-bold text-foreground">{property.current_price.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })}</p>
-                            <p className="text-sm text-muted-foreground">{property.features.sqft.toLocaleString()} sqft</p>
-                        </div>
-                    </div>
-                   </Link>
-                ))}
+                       </Link>
+                   )
+                })}
             </div>
        </ScrollArea>
     </div>
