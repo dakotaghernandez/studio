@@ -128,7 +128,7 @@ export default function Dashboard({ properties }: DashboardProps) {
     }, {} as Record<string, { totalPPS: number, count: number }>);
 
     return Object.entries(cities)
-        .map(([name, data]) => ({ name, data.totalPPS / data.count }))
+        .map(([name, data]) => ({ name, avgPps: data.totalPPS / data.count }))
         .sort((a,b) => b.avgPps - a.avgPps);
   }, [properties]);
 
