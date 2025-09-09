@@ -94,6 +94,7 @@ export default function Dashboard({ properties: initialProperties }: DashboardPr
     const priceDrops = properties.filter(p => p.previous_price && p.previous_price > p.current_price).length;
     const expiringSoon = properties.filter(p => {
         try {
+          if (!p.expires_at) return false;
           const days = differenceInDays(parseISO(p.expires_at), new Date());
           return days <= 60 && days >= 0;
         } catch (e) {
@@ -106,8 +107,10 @@ export default function Dashboard({ properties: initialProperties }: DashboardPr
   
   const propertiesByCity = useMemo(() => {
     const counts = properties.reduce((acc, property) => {
-        const city = property.address.city;
-        acc[city] = (acc[city] || 0) + 1;
+        if (property?.address?.city) {
+            const city = property.address.city;
+            acc[city] = (acc[city] || 0) + 1;
+        }
         return acc;
     }, {} as Record<string, number>);
 
@@ -118,12 +121,14 @@ export default function Dashboard({ properties: initialProperties }: DashboardPr
 
   const pricePerSqftByCity = useMemo(() => {
      const cities = properties.reduce((acc, property) => {
-        const city = property.address.city;
-        if (!acc[city]) {
-            acc[city] = { totalPPS: 0, count: 0 };
+        if (property?.address?.city && property?.features?.sqft > 0) {
+            const city = property.address.city;
+            if (!acc[city]) {
+                acc[city] = { totalPPS: 0, count: 0 };
+            }
+            acc[city].totalPPS += property.current_price / property.features.sqft;
+            acc[city].count++;
         }
-        acc[city].totalPPS += property.current_price / property.features.sqft;
-        acc[city].count++;
         return acc;
     }, {} as Record<string, { totalPPS: number, count: number }>);
 
@@ -134,9 +139,11 @@ export default function Dashboard({ properties: initialProperties }: DashboardPr
 
   const propertyStatus = useMemo(() => {
     const statuses = properties.reduce((acc, property) => {
+      if (property?.status) {
         const status = property.status.charAt(0).toUpperCase() + property.status.slice(1);
         acc[status] = (acc[status] || 0) + 1;
-        return acc;
+      }
+      return acc;
     }, {} as Record<string, number>);
     
     return Object.entries(statuses).map(([name, value]) => ({ name, value }));
@@ -144,7 +151,7 @@ export default function Dashboard({ properties: initialProperties }: DashboardPr
 
   const recentPriceDrops = useMemo(() => {
     return properties
-      .filter(p => p.previous_price && p.previous_price > p.current_price)
+      .filter(p => p.previous_price && p.previous_price > p.current_price && p.list_date)
       .sort((a, b) => {
         try {
           return parseISO(b.list_date).getTime() - parseISO(a.list_date).getTime()
@@ -168,11 +175,11 @@ export default function Dashboard({ properties: initialProperties }: DashboardPr
 
       const filtered = properties.filter(property => {
         return (
-          (!filters.zip || property.address.zip.includes(filters.zip)) &&
+          (!filters.zip || property.address?.zip?.includes(filters.zip)) &&
           (!filters.minPrice || property.current_price >= filters.minPrice) &&
           (!filters.maxPrice || property.current_price <= filters.maxPrice) &&
-          (!filters.waterview || property.features.waterview === filters.waterview) &&
-          (!filters.pool || property.features.pool_private === filters.pool)
+          (!filters.waterview || property.features?.waterview === filters.waterview) &&
+          (!filters.pool || property.features?.pool_private === filters.pool)
         );
       });
       setLastSearchResults({ properties: filtered, metadata: filters });
@@ -203,11 +210,9 @@ export default function Dashboard({ properties: initialProperties }: DashboardPr
 
             let propertyArray: Property[] | undefined;
 
-            // Check if the root is an array
             if (Array.isArray(jsonData)) {
                 propertyArray = jsonData;
             } 
-            // If it's an object, check for common keys that might contain the array
             else if (typeof jsonData === 'object' && jsonData !== null) {
                 const possibleKeys = ['properties', 'listings', 'results', 'data'];
                 const foundKey = possibleKeys.find(key => Array.isArray(jsonData[key]));
@@ -220,7 +225,7 @@ export default function Dashboard({ properties: initialProperties }: DashboardPr
                 setProperties(prev => [...prev, ...propertyArray!]);
                 toast({
                     title: "Import Successful",
-                    description: `Added ${propertyArray.length} new properties to the dashboard.`,
+                    description: `Added ${propertyArray.length} new properties to the dashboard dataset.`,
                 });
             } else {
                 throw new Error("JSON file is not in the expected format. It should be an array of properties, or an object containing a property array (e.g., 'properties', 'listings').");
@@ -470,12 +475,12 @@ export default function Dashboard({ properties: initialProperties }: DashboardPr
                     {recentPriceDrops.map(property => (
                         <div key={property.id} className="flex items-center gap-4 p-2 rounded-md hover:bg-secondary/50">
                            <Avatar className="h-12 w-12 border-2 border-border">
-                             <AvatarImage src={property.image_url} alt={property.address.street} />
+                             <AvatarImage src={property.image_url} alt={property.address?.street} />
                              <AvatarFallback><Building /></AvatarFallback>
                            </Avatar>
                            <div className="flex-1">
-                                <p className="font-semibold truncate">{property.address.street}</p>
-                                <p className="text-sm text-muted-foreground">{property.address.city}</p>
+                                <p className="font-semibold truncate">{property.address?.street}</p>
+                                <p className="text-sm text-muted-foreground">{property.address?.city}</p>
                            </div>
                            <div className="text-right">
                                <p className="font-bold text-foreground">{property.current_price.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })}</p>
@@ -490,3 +495,4 @@ export default function Dashboard({ properties: initialProperties }: DashboardPr
     </div>
   );
 }
+
