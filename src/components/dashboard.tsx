@@ -84,8 +84,6 @@ export default function Dashboard({ properties: initialProperties }: DashboardPr
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearching, setIsSearching] = useState(false);
   const [lastSearchResults, setLastSearchResults] = useState<{ properties: Property[], metadata: PropertySearchOutput } | null>(null);
-  const [isUploading, setIsUploading] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
   const stats = useMemo(() => {
@@ -196,80 +194,6 @@ export default function Dashboard({ properties: initialProperties }: DashboardPr
     }
   };
 
-  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    setIsUploading(true);
-
-    const reader = new FileReader();
-    reader.onload = (e) => {
-        try {
-            const text = e.target?.result as string;
-            const jsonData = JSON.parse(text);
-
-            let propertyArray: Property[] | undefined;
-
-            if (Array.isArray(jsonData)) {
-                propertyArray = jsonData;
-            } 
-            else if (typeof jsonData === 'object' && jsonData !== null) {
-                const possibleKeys = ['value', 'properties', 'listings', 'results', 'data'];
-                const foundKey = possibleKeys.find(key => Array.isArray(jsonData[key]));
-                if (foundKey) {
-                    propertyArray = jsonData[foundKey];
-                }
-            }
-
-            if (propertyArray) {
-                // In a real app, you'd want to validate each property object with Zod or similar
-                setProperties(prev => [...prev, ...propertyArray!]);
-                setLastSearchResults(null); // Clear previous search results
-                toast({
-                    title: "Import Successful",
-                    description: `Added ${propertyArray.length} new properties to the dashboard dataset.`,
-                });
-            } else {
-                 throw new Error("JSON file is not in the expected format. It should be an array of properties, or an object containing a property array (e.g., under a 'properties' or 'listings' key).");
-            }
-
-        } catch (error) {
-            console.error('JSON parsing failed:', error);
-            toast({
-                variant: "destructive",
-                title: "Import Failed",
-                description: (error as Error).message || "Could not process the JSON file.",
-            });
-        } finally {
-            setIsUploading(false);
-            if (fileInputRef.current) {
-                fileInputRef.current.value = ""; // Reset file input
-            }
-        }
-    };
-    
-    reader.onerror = () => {
-        toast({
-            variant: "destructive",
-            title: "File Error",
-            description: "Could not read the selected file.",
-        });
-        setIsUploading(false);
-    };
-
-    if (file.type === "application/json") {
-        reader.readAsText(file);
-    } else {
-        toast({
-            variant: "destructive",
-            title: "Invalid File Type",
-            description: "Please upload a valid JSON file.",
-        });
-        setIsUploading(false);
-    }
-  };
-
-
   return (
     <div className="grid gap-6 auto-rows-max">
       {/* Stat Cards */}
@@ -314,9 +238,9 @@ export default function Dashboard({ properties: initialProperties }: DashboardPr
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 gap-6">
         {/* Natural Language Search */}
-        <Card className="lg:col-span-1 bg-secondary/30 border-border/60">
+        <Card className="bg-secondary/30 border-border/60">
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Bot className="h-6 w-6 text-primary" />
@@ -343,33 +267,6 @@ export default function Dashboard({ properties: initialProperties }: DashboardPr
                 {!isSearching && lastSearchResults && (
                     <SearchResults properties={lastSearchResults.properties} metadata={lastSearchResults.metadata} />
                 )}
-            </CardContent>
-        </Card>
-
-        {/* JSON Upload Card */}
-        <Card className="lg:col-span-1 bg-secondary/30 border-border/60">
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <FileUp className="h-6 w-6 text-primary" />
-                  Import Listings from File
-                </CardTitle>
-                <CardDescription>Upload a JSON file with property data to add new listings to the dashboard.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-center gap-2 p-4 border-2 border-dashed border-border rounded-lg">
-                  <Input 
-                      id="json-upload"
-                      type="file"
-                      accept=".json"
-                      ref={fileInputRef}
-                      onChange={handleFileChange}
-                      disabled={isUploading}
-                      className="text-muted-foreground file:text-foreground file:bg-muted file:rounded-md file:px-2 file:py-1 file:border-0 hover:file:bg-primary/20"
-                  />
-                  <Button onClick={() => fileInputRef.current?.click()} disabled={isUploading}>
-                      {isUploading ? "Uploading..." : "Upload"}
-                  </Button>
-              </div>
             </CardContent>
         </Card>
       </div>
