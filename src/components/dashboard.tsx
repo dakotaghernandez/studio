@@ -274,7 +274,7 @@ export default function Dashboard({ properties: initialProperties }: DashboardPr
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Properties by City Chart */}
-        <Card className="lg:col-span-2 bg-secondary/30 border-border/60">
+        <Card className="lg:col-span-3 bg-secondary/30 border-border/60">
             <CardHeader>
                 <CardTitle>Market Activity by City</CardTitle>
                 <CardDescription>Number of active listings in major cities.</CardDescription>
@@ -295,17 +295,6 @@ export default function Dashboard({ properties: initialProperties }: DashboardPr
                         <Bar dataKey="properties" fill="url(#colorProperties)" radius={[4, 4, 0, 0]} />
                     </BarChart>
                 </ResponsiveContainer>
-            </CardContent>
-        </Card>
-
-        {/* Map View */}
-        <Card className="bg-secondary/30 border-border/60">
-             <CardHeader>
-                <CardTitle>Property Locations</CardTitle>
-                <CardDescription>Geographic distribution of listings.</CardDescription>
-            </CardHeader>
-            <CardContent className="h-[280px] p-0">
-                <MapView properties={properties} />
             </CardContent>
         </Card>
 
@@ -364,7 +353,7 @@ export default function Dashboard({ properties: initialProperties }: DashboardPr
         </Card>
         
         {/* Recent Price Drops */}
-        <Card className="lg-col-span-2 bg-secondary/30 border-border/60">
+        <Card className="lg:col-span-2 bg-secondary/30 border-border/60">
             <CardHeader>
                 <CardTitle>Recent Price Drops</CardTitle>
                 <CardDescription>The latest properties with reduced prices.</CardDescription>
