@@ -1,5 +1,5 @@
 // This file holds the Genkit flow for generating seller outreach content.
-// It defines input and output schemas and uses a prompt to generate an email draft
+// It defines input and output schemas and uses a prompt to generate a mailer draft
 // and suggestions for finding seller contact information.
 //
 // - getSellerOutreach - A function that generates outreach content for a property seller.
@@ -19,7 +19,7 @@ const SellerOutreachInputSchema = z.object({
 export type SellerOutreachInput = z.infer<typeof SellerOutreachInputSchema>;
 
 const SellerOutreachOutputSchema = z.object({
-  emailDraft: z.string().describe('A professionally written email draft to the property seller.'),
+  mailerTemplate: z.string().describe('A professionally written mailer template to the property seller and surrounding area.'),
   contactSuggestions: z.string().describe('A list of suggestions on how to find the property owner\'s contact information, including the results of the AI search.'),
 });
 export type SellerOutreachOutput = z.infer<typeof SellerOutreachOutputSchema>;
@@ -59,14 +59,19 @@ const sellerOutreachPrompt = ai.definePrompt({
   input: {schema: SellerOutreachInputSchema},
   output: {schema: SellerOutreachOutputSchema},
   tools: [searchPublicRecords],
-  prompt: `You are an AI assistant for a real estate agent. The agent wants to contact the owner of a property with an expiring listing.
+  prompt: `You are an AI assistant for a real estate agent. The agent wants to contact the owner of a property with an expiring listing and also send mailers to the surrounding neighborhood.
 
 Property Address: {{{propertyAddress}}}
 
 Your tasks are:
-1. First, use the searchPublicRecords tool to find the owner's name and contact information for the given property address.
-2. Generate a friendly, professional, and empathetic email draft to the property owner. Address them by the name you found. The email should introduce the agent, acknowledge the expiring listing, and offer their services without being pushy. The tone should be helpful and consultative.
-3. Provide a bulleted list of actionable suggestions for how the agent can verify the contact information you found and other ways to get in touch. Mention the result of your simulated search.
+1. First, use the searchPublicRecords tool to find the owner's name for the given property address.
+2. Generate a compelling, professional, and friendly mailer template. This template should be suitable for printing and sending to both the property owner (address them by name) and other homeowners in the area. The content should be concise and high-impact. It should:
+    - Acknowledge the current real estate market.
+    - Introduce the agent and their expertise in getting results.
+    - Offer a complimentary, no-obligation market analysis for their home.
+    - Have a clear call to action (e.g., call a number, visit a website).
+    - Be formatted clearly with a headline, a short body, and contact info placeholders.
+3. Provide a bulleted list of actionable suggestions for how the agent can verify the owner's contact information and other ways to get in touch. Mention the result of your simulated search.
 
 Provide the output in the format defined by the output schema.`,
 });

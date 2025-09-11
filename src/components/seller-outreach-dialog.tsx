@@ -73,11 +73,11 @@ export default function SellerOutreachDialog({ property }: SellerOutreachDialogP
   };
 
   const handleCopyToClipboard = () => {
-    if (outreach?.emailDraft) {
-      navigator.clipboard.writeText(outreach.emailDraft);
+    if (outreach?.mailerTemplate) {
+      navigator.clipboard.writeText(outreach.mailerTemplate);
       toast({
         title: "Copied!",
-        description: "Email draft copied to clipboard.",
+        description: "Mailer template copied to clipboard.",
       });
     }
   };
@@ -107,12 +107,12 @@ export default function SellerOutreachDialog({ property }: SellerOutreachDialogP
               <div>
                 <h3 className="font-semibold text-lg mb-2 flex items-center gap-2">
                   <Clipboard className="h-4 w-4 text-primary" />
-                  Email Draft
+                  Mailer Template
                 </h3>
                 <div className="relative">
                   <Textarea
                     readOnly
-                    value={outreach.emailDraft}
+                    value={outreach.mailerTemplate}
                     className="h-48 bg-muted"
                   />
                   <Button
