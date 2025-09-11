@@ -16,7 +16,7 @@ export default function AccountPage() {
             <div className="flex flex-col h-full p-2">
               <div className="flex items-center gap-2 p-2">
                 <Building2 className="h-8 w-8 text-primary" />
-                <h2 className="text-xl font-semibold text-primary-foreground">Digital Forge</h2>
+                <h2 className="text-xl font-semibold text-primary-foreground">Second Chance</h2>
               </div>
               <SidebarMenu className="mt-4">
                   <SidebarMenuItem>
@@ -122,7 +122,7 @@ export default function AccountPage() {
                                 <Separator />
                                 <div className="flex items-center justify-between">
                                     <Label htmlFor="newsletter" className="flex flex-col gap-1">
-                                      <span>Digital Forge Newsletter</span>
+                                      <span>Second Chance Newsletter</span>
                                       <span className="font-normal text-sm text-muted-foreground">Get our weekly market insights newsletter.</span>
                                     </Label>
                                     <Switch id="newsletter" />

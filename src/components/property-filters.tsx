@@ -49,7 +49,7 @@ export default function PropertyFilters({
       <SidebarHeader>
         <div className="flex items-center gap-2 p-2">
           <Building2 className="h-8 w-8 text-primary" />
-          <h2 className="text-xl font-semibold">Digital Forge</h2>
+          <h2 className="text-xl font-semibold">Second Chance</h2>
         </div>
       </SidebarHeader>
       <SidebarContent className="p-0">
