@@ -76,9 +76,9 @@ export default function HelpPage() {
                                         </AccordionContent>
                                     </AccordionItem>
                                     <AccordionItem value="item-2">
-                                        <AccordionTrigger>How is the "Expiring Soon" status calculated?</AccordionTrigger>
+                                        <AccordionTrigger>How is the "Expiring in less than 60 Days" status calculated?</AccordionTrigger>
                                         <AccordionContent>
-                                            Listings are typically on contract for 6 months. We flag a property as "Expiring Soon" when its expiration date is within the next 60 days, giving you ample time to prepare your outreach.
+                                            Listings are typically on contract for 6 months. We flag a property as "Expiring in less than 60 Days" when its expiration date is within the next 60 days, giving you ample time to prepare your outreach.
                                         </AccordionContent>
                                     </AccordionItem>
                                     <AccordionItem value="item-3">
@@ -128,3 +128,5 @@ export default function HelpPage() {
     </SidebarProvider>
   );
 }
+
+    
