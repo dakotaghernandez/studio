@@ -24,6 +24,18 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  webpack: (config, { isServer }) => {
+    if (isServer) {
+        config.externals = [...config.externals,
+            "genkit",
+            "@genkit-ai/ai",
+            "@genkit-ai/core",
+            "@genkit-ai/googleai",
+            "@genkit-ai/next",
+        ];
+    }
+    return config;
+  }
 };
 
 export default nextConfig;
