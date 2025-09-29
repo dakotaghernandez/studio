@@ -33,28 +33,8 @@ export default function ListingsPage() {
   const [filteredProperties, setFilteredProperties] = React.useState<Property[]>([]);
 
   React.useEffect(() => {
-    // Simulate fetching data from an API
-    const fetchProperties = () => {
-        const processedProperties = allProperties.map(p => {
-            if (p.expires_at.includes('new Date()')) {
-            // This is a dynamic date, so we need to evaluate it.
-            // WARNING: In a real app, never use eval(). This is for demo purposes.
-            // Instead, the API should return a fixed ISO string.
-            try {
-                const dynamicDate = new Function(`return ${p.expires_at.replace(/'/g, '"')}`)();
-                return { ...p, expires_at: dynamicDate.toISOString() };
-            } catch(e) {
-                console.error("Error evaluating date string", e);
-                // Fallback if eval fails
-                return { ...p, expires_at: new Date().toISOString() };
-            }
-            }
-            return p;
-        });
-        setProperties(processedProperties);
-        setFilteredProperties(processedProperties); // Initially show all properties
-    };
-    fetchProperties();
+    setProperties(allProperties);
+    setFilteredProperties(allProperties);
   }, []);
 
   React.useEffect(() => {

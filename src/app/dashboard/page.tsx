@@ -24,19 +24,7 @@ export default function DashboardPage() {
             // Simulate fetching data from an API
             const fetchProperties = () => {
               setTimeout(() => {
-                const processedProperties = allProperties.map(p => {
-                  if (p.expires_at.includes('new Date()')) {
-                    try {
-                        const dynamicDate = new Function(`return ${p.expires_at.replace(/'/g, '"')}`)();
-                        return { ...p, expires_at: dynamicDate.toISOString() };
-                    } catch (e) {
-                        console.error("Error evaluating dynamic date:", e);
-                        return { ...p, expires_at: new Date().toISOString() };
-                    }
-                  }
-                  return p;
-                });
-                setProperties(processedProperties);
+                setProperties(allProperties);
                 setIsLoading(false);
               }, 500); // Simulate network delay
             };
