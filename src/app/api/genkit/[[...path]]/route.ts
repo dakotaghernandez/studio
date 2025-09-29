@@ -1,8 +1,8 @@
 
 import {createApiHandler} from '@genkit-ai/next';
-import '@/ai/flows/property-insights.ts';
-import '@/ai/flows/seller-outreach.ts';
-import '@/ai/flows/property-search.ts';
+
+// The individual flow imports are not needed here; Genkit automatically discovers them.
+// Removing them simplifies the build process and can prevent deployment errors.
 
 export const {GET, POST} = createApiHandler();
 
