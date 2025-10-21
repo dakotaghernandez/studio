@@ -1,20 +1,14 @@
-
 "use client";
 
 import type { Property } from "@/lib/types";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LineChart, Line, PieChart, Pie, Cell } from 'recharts';
 import { TrendingDown, AlertTriangle, Home, DollarSign, ArrowDown, Building, Search, Bot, FileUp } from "lucide-react";
-import { useMemo, useState, useRef } from "react";
-import { parseISO } from "date-fns";
+import { useMemo } from "react";
+import { parseISO, differenceInDays } from "date-fns";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
-import { Input } from "./ui/input";
-import { Button } from "./ui/button";
-import { useToast } from "@/hooks/use-toast";
-import { searchProperties, PropertySearchOutput } from "@/ai/flows/property-search";
-import SearchResults from "./search-results";
-import { Skeleton } from "./ui/skeleton";
-import { getExpirationStats, getPropertiesWithPriceDrops } from "@/lib/mls-api";
+import { getPropertiesWithPriceDrops } from "@/lib/mls-api";
+
 
 type DashboardProps = {
   properties: Property[];
@@ -49,54 +43,27 @@ const DonutChartTooltip = ({ active, payload }: any) => {
   return null;
 };
 
-const SearchSkeleton = () => (
-    <div className="space-y-3 mt-4">
-        <div className="flex items-center gap-4 p-2">
-           <Skeleton className="h-12 w-12 rounded-lg" />
-           <div className="flex-1 space-y-2">
-                <Skeleton className="h-4 w-3/4" />
-                <Skeleton className="h-3 w-1/2" />
-           </div>
-           <Skeleton className="h-6 w-1/4" />
-        </div>
-        <div className="flex items-center gap-4 p-2">
-           <Skeleton className="h-12 w-12 rounded-lg" />
-           <div className="flex-1 space-y-2">
-                <Skeleton className="h-4 w-3/4" />
-                <Skeleton className="h-3 w-1/2" />
-           </div>
-           <Skeleton className="h-6 w-1/4" />
-        </div>
-         <div className="flex items-center gap-4 p-2">
-           <Skeleton className="h-12 w-12 rounded-lg" />
-           <div className="flex-1 space-y-2">
-                <Skeleton className="h-4 w-3/4" />
-                <Skeleton className="h-3 w-1/2" />
-           </div>
-           <Skeleton className="h-6 w-1/4" />
-        </div>
-    </div>
-);
-
 
 export default function Dashboard({ properties }: DashboardProps) {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [isSearching, setIsSearching] = useState(false);
-  const [lastSearchResults, setLastSearchResults] = useState<{ properties: Property[], metadata: PropertySearchOutput } | null>(null);
-  const { toast } = useToast();
-
+  
   const stats = useMemo(() => {
-    const expirationStats = getExpirationStats(properties);
-    const activeProperties = properties.filter(p => p.status === 'active');
-    const totalProperties = activeProperties.length;
-    const averagePrice = totalProperties > 0 ? activeProperties.reduce((sum, p) => sum + p.current_price, 0) / totalProperties : 0;
-    
-    return {
-        totalProperties,
-        averagePrice,
-        priceDrops: expirationStats.withPriceDrops,
-        expiringSoon: expirationStats.expiring60Days + expirationStats.expiring30Days
-    };
+    const totalProperties = properties.length;
+    const averagePrice = totalProperties > 0 
+      ? properties.reduce((sum, p) => sum + p.current_price, 0) / totalProperties 
+      : 0;
+    const priceDrops = properties.filter(
+      p => p.previous_price && p.previous_price > p.current_price
+    ).length;
+    const expiringSoon = properties.filter(p => {
+      try {
+        const days = differenceInDays(parseISO(p.expires_at), new Date());
+        return days <= 60 && days >= 0;
+      } catch (e) {
+        return false;
+      }
+    }).length;
+
+    return { totalProperties, averagePrice, priceDrops, expiringSoon };
   }, [properties]);
   
   const propertiesByCity = useMemo(() => {
@@ -159,39 +126,7 @@ export default function Dashboard({ properties }: DashboardProps) {
   }, [properties]);
 
   const COLORS = ['hsl(var(--chart-1))', 'hsl(var(--chart-2))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))', 'hsl(var(--chart-5))'];
-
-  const handleSearch = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!searchQuery) return;
-    setIsSearching(true);
-    setLastSearchResults(null);
-
-    try {
-      const filters = await searchProperties({ query: searchQuery });
-
-      const filtered = properties.filter(property => {
-        return (
-          (!filters.zip || property.address?.zip?.includes(filters.zip)) &&
-          (!filters.minPrice || property.current_price >= filters.minPrice) &&
-          (!filters.maxPrice || property.current_price <= filters.maxPrice) &&
-          (!filters.waterview || property.features?.waterview === filters.waterview) &&
-          (!filters.pool || property.features?.pool_private === filters.pool)
-        );
-      });
-      setLastSearchResults({ properties: filtered, metadata: filters });
-
-    } catch (error) {
-      console.error("Failed to perform natural language search:", error);
-      toast({
-        variant: "destructive",
-        title: "Search Failed",
-        description: "The AI search could not be completed. Please try again.",
-      });
-    } finally {
-      setIsSearching(false);
-    }
-  };
-
+  
   return (
     <div className="grid gap-6 auto-rows-max">
       {/* Stat Cards */}
@@ -236,40 +171,6 @@ export default function Dashboard({ properties }: DashboardProps) {
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 gap-6">
-        {/* Natural Language Search */}
-        <Card className="bg-secondary/30 border-border/60">
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Bot className="h-6 w-6 text-primary" />
-                  Natural Language Search
-                </CardTitle>
-                <CardDescription>Use AI to search for properties with a simple sentence.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <form onSubmit={handleSearch} className="flex items-center gap-2">
-                    <Input 
-                        placeholder="e.g., Show me homes in The Villages with a pool under $500k"
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        disabled={isSearching}
-                    />
-                    <Button type="submit" disabled={isSearching || !searchQuery}>
-                        {isSearching ? "Searching..." : "Search"}
-                        {!isSearching && <Search className="ml-2 h-4 w-4" />}
-                    </Button>
-                </form>
-
-                {isSearching && <SearchSkeleton />}
-                
-                {!isSearching && lastSearchResults && (
-                    <SearchResults properties={lastSearchResults.properties} metadata={lastSearchResults.metadata} />
-                )}
-            </CardContent>
-        </Card>
-      </div>
-
-
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Properties by City Chart */}
         <Card className="lg:col-span-3 bg-secondary/30 border-border/60">
@@ -301,7 +202,7 @@ export default function Dashboard({ properties }: DashboardProps) {
             <CardHeader>
                 <CardTitle>Average Price per SqFt by City</CardTitle>
                 <CardDescription>Comparing property value intensity across cities.</CardDescription>
-            </Header>
+            </CardHeader>
             <CardContent>
                 <ResponsiveContainer width="100%" height={300}>
                    <LineChart data={pricePerSqftByCity} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
@@ -381,5 +282,4 @@ export default function Dashboard({ properties }: DashboardProps) {
     </div>
   );
 }
-
     
