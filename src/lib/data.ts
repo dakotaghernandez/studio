@@ -1,4 +1,3 @@
-
 import type { Property } from './types';
 
 export const properties: Property[] = [
@@ -603,3 +602,5 @@ export const properties: Property[] = [
     image_url: 'https://picsum.photos/seed/15/800/600',
   },
 ];
+
+export const fallbackProperties = properties;

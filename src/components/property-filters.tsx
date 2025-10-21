@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -15,13 +14,22 @@ import {
   SidebarMenuItem,
   SidebarMenuButton
 } from "@/components/ui/sidebar";
-import { Building2, DollarSign, MapPin, Waves, Droplets, LayoutDashboard, List, User, LifeBuoy } from "lucide-react";
+import { Building2, DollarSign, MapPin, Waves, Droplets, LayoutDashboard, List, User, LifeBuoy, TrendingDown } from "lucide-react";
+import ExpirationFilterComponent, { ExpirationFilter } from "./expiration-filter";
 
 type PropertyFiltersProps = {
   filters: Filters;
   onFilterChange: React.Dispatch<React.SetStateAction<Filters>>;
   minPrice: number;
   maxPrice: number;
+  expirationFilter: ExpirationFilter;
+  onExpirationFilterChange: (value: ExpirationFilter) => void;
+  expirationCounts?: {
+    all: number;
+    "30days": number;
+    "60days": number;
+    "90days": number;
+  };
 };
 
 export default function PropertyFilters({
@@ -29,6 +37,9 @@ export default function PropertyFilters({
   onFilterChange,
   minPrice,
   maxPrice,
+  expirationFilter,
+  onExpirationFilterChange,
+  expirationCounts,
 }: PropertyFiltersProps) {
   const handlePriceChange = (value: number[]) => {
     onFilterChange((prev) => ({ ...prev, price: [value[0], value[1]] }));
@@ -90,6 +101,15 @@ export default function PropertyFilters({
         <SidebarGroup>
           <div className="space-y-6 p-2">
             <h3 className="font-semibold px-2">Filters</h3>
+            
+            {/* Expiration Filter */}
+            <ExpirationFilterComponent 
+              value={expirationFilter} 
+              onChange={onExpirationFilterChange}
+              counts={expirationCounts}
+            />
+            
+            {/* Zip Code Filter */}
             <div>
               <Label htmlFor="zip" className="flex items-center gap-2 mb-2 text-sm font-medium">
                 <MapPin className="h-4 w-4" />
@@ -104,6 +124,7 @@ export default function PropertyFilters({
               />
             </div>
 
+            {/* Price Range Filter */}
             <div>
               <Label className="flex items-center gap-2 mb-2 text-sm font-medium">
                 <DollarSign className="h-4 w-4" />
@@ -122,6 +143,7 @@ export default function PropertyFilters({
               </div>
             </div>
 
+            {/* Feature Filters */}
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <Label htmlFor="waterview" className="flex items-center gap-2 font-medium">
@@ -143,6 +165,17 @@ export default function PropertyFilters({
                   id="pool"
                   checked={filters.pool}
                   onCheckedChange={(checked) => onFilterChange(prev => ({ ...prev, pool: checked }))}
+                />
+              </div>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="pricedrops" className="flex items-center gap-2 font-medium">
+                  <TrendingDown className="h-4 w-4" />
+                  Price Drops Only
+                </Label>
+                <Switch
+                  id="pricedrops"
+                  checked={filters.priceDropsOnly}
+                  onCheckedChange={(checked) => onFilterChange(prev => ({ ...prev, priceDropsOnly: checked }))}
                 />
               </div>
             </div>
