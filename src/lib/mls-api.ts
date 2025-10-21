@@ -29,7 +29,7 @@ interface SimplyRETSProperty {
     bathsHalf: number;
     area: number;
     yearBuilt: number;
-    lotSize?: number;
+    lotSize?: number | string;
     pool?: string;
     stories?: number;
     type: string;
@@ -335,6 +335,23 @@ function transformSimplyRETSData(mlsData: SimplyRETSProperty[]): Property[] {
     const propertyId = listing.mlsId.toString();
     const priceHistory = history[propertyId];
 
+    // Parse lot size - handle both number and string formats
+    const parseLotSize = (lotSize: any): number => {
+      if (typeof lotSize === 'number') return lotSize;
+      if (typeof lotSize === 'string') {
+        // Try to extract numbers from strings like "76X 125"
+        const numbers = lotSize.match(/\d+/g);
+        if (numbers && numbers.length >= 2) {
+          // Multiply dimensions (76 * 125)
+          return parseInt(numbers[0]) * parseInt(numbers[1]);
+        }
+        if (numbers && numbers.length === 1) {
+          return parseInt(numbers[0]);
+        }
+      }
+      return 5000; // Default fallback
+    };
+
     return {
       id: propertyId,
       source_website: 'simplyrets.com',
@@ -367,7 +384,7 @@ function transformSimplyRETSData(mlsData: SimplyRETSProperty[]): Property[] {
       },
       property_facts: {
         year_built: listing.property.yearBuilt,
-        lot_size: listing.property.lotSize || 5000,
+        lot_size: parseLotSize(listing.property.lotSize), // Parse lot size properly
         taxes: listing.tax?.annualAmount || 0,
       },
       geo: {
