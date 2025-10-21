@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -46,6 +45,23 @@ const LoadingSkeleton = () => (
     </div>
 );
 
+// Helper function to parse lot size
+function parseLotSize(lotSize: any): number {
+  if (typeof lotSize === 'number') return lotSize;
+  if (typeof lotSize === 'string') {
+    // Try to extract numbers from strings like "76X 125"
+    const numbers = lotSize.match(/\d+/g);
+    if (numbers && numbers.length >= 2) {
+      // Multiply dimensions (76 * 125)
+      return parseInt(numbers[0]) * parseInt(numbers[1]);
+    }
+    if (numbers && numbers.length === 1) {
+      return parseInt(numbers[0]);
+    }
+  }
+  return 5000; // Default fallback
+}
+
 export default function AIInsightsDialog({ property }: AIInsightsDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [insights, setInsights] = useState<PropertyInsightsOutput | null>(null);
@@ -63,7 +79,7 @@ export default function AIInsightsDialog({ property }: AIInsightsDialogProps) {
         currentPrice: property.current_price,
         previousPrice: property.previous_price,
         yearBuilt: property.property_facts.year_built,
-        lotSize: property.property_facts.lot_size,
+        lotSize: parseLotSize(property.property_facts.lot_size), // Parse it here!
         taxes: property.property_facts.taxes,
         city: property.address.city,
       });
