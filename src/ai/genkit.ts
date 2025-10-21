@@ -1,11 +1,8 @@
 import {genkit} from 'genkit';
 import {googleAI} from '@genkit-ai/google-genai';
 
-// Import flows to ensure they are registered with Genkit.
-import './flows/property-insights';
-import './flows/property-search';
-import './flows/seller-outreach';
-
+// This file is the central point for Genkit's configuration.
+// Flows are imported in the API route and dev server to prevent circular dependencies.
 
 export const ai = genkit({
   plugins: [googleAI()],
