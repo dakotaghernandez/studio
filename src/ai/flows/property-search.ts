@@ -34,7 +34,7 @@ export async function searchProperties(input: PropertySearchInput): Promise<Prop
 
 const propertySearchPrompt = ai.definePrompt({
   name: 'propertySearchPrompt',
-  model: 'googleai/gemini-1.5-flash',
+  model: 'googleai/gemini-pro',
   input: {schema: PropertySearchInputSchema},
   output: {schema: PropertySearchOutputSchema},
   prompt: `You are an AI assistant for a real estate platform. Your task is to parse a natural language query from a user and convert it into a structured set of search filters.
