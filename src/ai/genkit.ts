@@ -9,5 +9,5 @@ import './flows/seller-outreach';
 
 export const ai = genkit({
   plugins: [googleAI()],
-  model: 'googleai/gemini-2.5-flash',
+  model: 'googleai/gemini-pro',
 });
