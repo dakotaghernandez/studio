@@ -57,11 +57,13 @@ Lot Size: {{{lotSize}}} sqft
 Taxes: {{{taxes}}}
 City: {{{city}}}
 
-Return a JSON array with this format:
+Return a JSON array with this format inside a JSON code block:
+\`\`\`json
 [
   {"point": "Price reduced by $X", "icon": "TrendingDown"},
   {"point": "Large lot size", "icon": "DollarSign"}
 ]
+\`\`\`
 
 Icons: TrendingDown, Building, CheckCircle, DollarSign, Sparkles`,
 });
