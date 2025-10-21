@@ -22,7 +22,7 @@ export async function getSellerOutreach(input: SellerOutreachInput): Promise<Sel
 
 const sellerOutreachPrompt = ai.definePrompt({
   name: 'sellerOutreachPrompt',
-  model: 'googleai/gemini-1.5-flash-latest',
+  model: 'googleai/gemini-pro',
   input: {schema: SellerOutreachInputSchema},
   // Remove output schema - we'll parse text instead
   prompt: `You are an AI assistant for a real estate agent. The agent wants to contact the owner of a property with an expiring listing.
