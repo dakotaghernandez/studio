@@ -5,6 +5,10 @@ import {googleAI} from '@genkit-ai/google-genai';
 // Flows are imported in the API route and dev server to prevent circular dependencies.
 
 export const ai = genkit({
-  plugins: [googleAI()],
+  plugins: [
+    googleAI({
+      apiKey: process.env.GOOGLE_GENAI_API_KEY,
+    }),
+  ],
   model: 'googleai/gemini-1.5-flash',
 });
