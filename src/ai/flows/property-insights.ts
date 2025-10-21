@@ -43,7 +43,7 @@ export async function getPropertyInsights(input: PropertyInsightsInput): Promise
 
 const propertyInsightsPrompt = ai.definePrompt({
   name: 'propertyInsightsPrompt',
-  model: 'googleai/gemini-1.5-flash',
+  model: 'gemini-1.5-flash-latest',
   input: {schema: PropertyInsightsInputSchema},
   // Remove output schema
   prompt: `You are an AI assistant for a top-tier real estate agent. Generate 3-4 key selling points for this property in JSON format.
