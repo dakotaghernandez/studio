@@ -24,18 +24,18 @@ const sellerOutreachPrompt = ai.definePrompt({
   name: 'sellerOutreachPrompt',
   model: 'googleai/gemini-1.5-flash',
   input: {schema: SellerOutreachInputSchema},
-  output: {schema: SellerOutreachOutputSchema},
-  // Remove the tools array
+  // Remove output schema - we'll parse text instead
   prompt: `You are an AI assistant for a real estate agent. The agent wants to contact the owner of a property with an expiring listing.
 
 Property Address: {{{propertyAddress}}}
 
-Your tasks are:
-1. Assume you've found the owner through public records research. Use a realistic generic name like "the property owner" or "Mr./Ms. [Last Name]" in the email.
-2. Generate a friendly, professional, and empathetic email draft to the property owner. The email should introduce the agent, acknowledge the expiring listing, and offer their services without being pushy. The tone should be helpful and consultative.
-3. Provide a bulleted list of actionable suggestions for how the agent can find and verify the property owner's contact information through public records, county property appraiser websites, and other legitimate sources.
+Generate a response in the following format:
 
-Provide the output in the format defined by the output schema.`,
+EMAIL DRAFT:
+[Write a friendly, professional, and empathetic email draft to the property owner. Address them as "Dear Property Owner" or use a generic salutation. The email should introduce the agent, acknowledge the expiring listing, and offer their services without being pushy. The tone should be helpful and consultative.]
+
+CONTACT SUGGESTIONS:
+[Provide a bulleted list of actionable suggestions for how the agent can find and verify the property owner's contact information through public records, county property appraiser websites, and other legitimate sources.]`,
 });
 
 const sellerOutreachFlow = ai.defineFlow(
@@ -45,7 +45,16 @@ const sellerOutreachFlow = ai.defineFlow(
     outputSchema: SellerOutreachOutputSchema,
   },
   async input => {
-    const {output} = await sellerOutreachPrompt(input);
-    return output!;
+    const result = await sellerOutreachPrompt(input);
+    const text = result.text || '';
+    
+    // Parse the response
+    const emailMatch = text.match(/EMAIL DRAFT:([\s\S]*?)(?=CONTACT SUGGESTIONS:|$)/i);
+    const contactMatch = text.match(/CONTACT SUGGESTIONS:([\s\S]*?)$/i);
+    
+    return {
+      emailDraft: emailMatch ? emailMatch[1].trim() : 'Unable to generate email draft.',
+      contactSuggestions: contactMatch ? contactMatch[1].trim() : 'Unable to generate contact suggestions.',
+    };
   }
 );

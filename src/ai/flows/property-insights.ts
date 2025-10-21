@@ -45,16 +45,8 @@ const propertyInsightsPrompt = ai.definePrompt({
   name: 'propertyInsightsPrompt',
   model: 'googleai/gemini-1.5-flash',
   input: {schema: PropertyInsightsInputSchema},
-  output: {schema: PropertyInsightsOutputSchema},
-  prompt: `You are an AI assistant for a top-tier real estate agent. Your task is to generate concise, scannable, and actionable selling points for a property that the agent can use for outreach. These should not be a sales pitch to the agent, but rather a set of quick facts to arm them with information.
-
-Analyze the provided data and generate a list of 3-4 key selling points. Each point must be a short, direct statement. For each point, choose the most appropriate icon from the available options.
-
-- If there was a price drop, ALWAYS include a selling point about the price reduction. Use the "TrendingDown" icon.
-- Mention a key positive feature from the description or features list. Use the "Sparkles" icon.
-- Mention the value proposition or a positive financial aspect (e.g., low taxes, large lot size for the price). Use the "DollarSign" icon.
-- Mention the property's age or construction if it's a positive (e.g., "newly built" or "classic charm"). Use the "Building" icon.
-- Include one other general positive point. Use the "CheckCircle" icon.
+  // Remove output schema
+  prompt: `You are an AI assistant for a top-tier real estate agent. Generate 3-4 key selling points for this property in JSON format.
 
 Property Description: {{{propertyDescription}}}
 Property Features: {{{propertyFeatures}}}
@@ -65,8 +57,13 @@ Lot Size: {{{lotSize}}} sqft
 Taxes: {{{taxes}}}
 City: {{{city}}}
 
-Provide the output in the structured format defined by the output schema.
-`,
+Return a JSON array with this format:
+[
+  {"point": "Price reduced by $X", "icon": "TrendingDown"},
+  {"point": "Large lot size", "icon": "DollarSign"}
+]
+
+Icons: TrendingDown, Building, CheckCircle, DollarSign, Sparkles`,
 });
 
 const propertyInsightsFlow = ai.defineFlow(
@@ -76,7 +73,25 @@ const propertyInsightsFlow = ai.defineFlow(
     outputSchema: PropertyInsightsOutputSchema,
   },
   async input => {
-    const {output} = await propertyInsightsPrompt(input);
-    return output!;
+    const result = await propertyInsightsPrompt(input);
+    const text = result.text || '';
+    
+    try {
+      // Try to parse JSON from the response
+      const jsonMatch = text.match(/\[[\s\S]*\]/);
+      if (jsonMatch) {
+        const insights = JSON.parse(jsonMatch[0]);
+        return { insights };
+      }
+    } catch (e) {
+      console.error('Failed to parse insights:', e);
+    }
+    
+    // Fallback
+    return {
+      insights: [
+        { point: "Unable to generate insights", icon: "Sparkles" }
+      ]
+    };
   }
 );
