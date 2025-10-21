@@ -6,15 +6,15 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LineChart, Line, PieChart, Pie, Cell } from 'recharts';
 import { TrendingDown, AlertTriangle, Home, DollarSign, ArrowDown, Building, Search, Bot, FileUp } from "lucide-react";
 import { useMemo, useState, useRef } from "react";
-import { differenceInDays, parseISO } from "date-fns";
+import { parseISO } from "date-fns";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
-import MapView from "./map-view";
 import { Input } from "./ui/input";
 import { Button } from "./ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { searchProperties, PropertySearchOutput } from "@/ai/flows/property-search";
 import SearchResults from "./search-results";
 import { Skeleton } from "./ui/skeleton";
+import { getExpirationStats, getPropertiesWithPriceDrops } from "@/lib/mls-api";
 
 type DashboardProps = {
   properties: Property[];
@@ -79,21 +79,25 @@ const SearchSkeleton = () => (
 );
 
 
-export default function Dashboard({ properties: initialProperties }: DashboardProps) {
-  const [properties, setProperties] = useState<Property[]>(initialProperties);
+export default function Dashboard({ properties }: DashboardProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearching, setIsSearching] = useState(false);
   const [lastSearchResults, setLastSearchResults] = useState<{ properties: Property[], metadata: PropertySearchOutput } | null>(null);
   const { toast } = useToast();
 
   const stats = useMemo(() => {
-    const totalProperties = 432;
-    const priceDrops = 34;
-    const expiringSoon = 22;
-    const averagePrice = initialProperties.length > 0 ? initialProperties.reduce((sum, p) => sum + p.current_price, 0) / initialProperties.length : 0;
-
-    return { totalProperties, averagePrice, priceDrops, expiringSoon };
-  }, [initialProperties]);
+    const expirationStats = getExpirationStats(properties);
+    const activeProperties = properties.filter(p => p.status === 'active');
+    const totalProperties = activeProperties.length;
+    const averagePrice = totalProperties > 0 ? activeProperties.reduce((sum, p) => sum + p.current_price, 0) / totalProperties : 0;
+    
+    return {
+        totalProperties,
+        averagePrice,
+        priceDrops: expirationStats.withPriceDrops,
+        expiringSoon: expirationStats.expiring60Days + expirationStats.expiring30Days
+    };
+  }, [properties]);
   
   const propertiesByCity = useMemo(() => {
     const counts = properties.reduce((acc, property) => {
@@ -106,7 +110,8 @@ export default function Dashboard({ properties: initialProperties }: DashboardPr
 
     return Object.entries(counts)
       .map(([name, count]) => ({ name, properties: count }))
-      .sort((a,b) => b.properties - a.properties);
+      .sort((a,b) => b.properties - a.properties)
+      .slice(0, 10); // show top 10 cities
   }, [properties]);
 
   const pricePerSqftByCity = useMemo(() => {
@@ -124,7 +129,8 @@ export default function Dashboard({ properties: initialProperties }: DashboardPr
 
     return Object.entries(cities)
         .map(([name, data]) => ({ name: name, avgPps: data.totalPPS / data.count }))
-        .sort((a,b) => b.avgPps - a.avgPps);
+        .sort((a,b) => b.avgPps - a.avgPps)
+        .slice(0, 10); // show top 10 cities
   }, [properties]);
 
   const propertyStatus = useMemo(() => {
@@ -140,13 +146,13 @@ export default function Dashboard({ properties: initialProperties }: DashboardPr
   }, [properties]);
 
   const recentPriceDrops = useMemo(() => {
-    return properties
-      .filter(p => p.previous_price && p.previous_price > p.current_price && p.list_date)
+    return getPropertiesWithPriceDrops(properties)
       .sort((a, b) => {
         try {
-          return parseISO(b.list_date).getTime() - parseISO(a.list_date).getTime()
+            // Sort by list date, most recent first
+            return new Date(b.list_date).getTime() - new Date(a.list_date).getTime();
         } catch(e) {
-          return 0
+            return 0
         }
       })
       .slice(0, 5);
@@ -192,7 +198,7 @@ export default function Dashboard({ properties: initialProperties }: DashboardPr
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card className="bg-secondary/30 border-border/60">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Properties</CardTitle>
+            <CardTitle className="text-sm font-medium">Total Active Properties</CardTitle>
             <Home className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -295,7 +301,7 @@ export default function Dashboard({ properties: initialProperties }: DashboardPr
             <CardHeader>
                 <CardTitle>Average Price per SqFt by City</CardTitle>
                 <CardDescription>Comparing property value intensity across cities.</CardDescription>
-            </CardHeader>
+            </Header>
             <CardContent>
                 <ResponsiveContainer width="100%" height={300}>
                    <LineChart data={pricePerSqftByCity} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
@@ -364,7 +370,7 @@ export default function Dashboard({ properties: initialProperties }: DashboardPr
                            </div>
                            <div className="text-right">
                                <p className="font-bold text-foreground">{property.current_price.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })}</p>
-                               <p className="text-sm text-red-400 line-through">{property.previous_price?.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })}</p>
+                               {property.previous_price && <p className="text-sm text-red-400 line-through">{property.previous_price?.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })}</p>}
                            </div>
                         </div>
                     ))}
@@ -375,5 +381,3 @@ export default function Dashboard({ properties: initialProperties }: DashboardPr
     </div>
   );
 }
-    
-    

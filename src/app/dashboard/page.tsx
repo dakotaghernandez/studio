@@ -54,22 +54,12 @@ export default function DashboardPage() {
             return {
                 totalProperties: 0,
                 averagePrice: 0,
-                priceDrops: 0,
+                withPriceDrops: 0,
                 expiring30Days: 0,
+                expiring60Days: 0,
             }
         }
-        const activeProperties = properties.filter(p => p.status === 'active');
-        const expirationStats = getExpirationStats(activeProperties);
-
-        const totalProperties = activeProperties.length;
-        const averagePrice = totalProperties > 0 ? activeProperties.reduce((sum, p) => sum + p.current_price, 0) / totalProperties : 0;
-        
-        return {
-            totalProperties,
-            averagePrice,
-            priceDrops: expirationStats.withPriceDrops,
-            expiring30Days: expirationStats.expiring30Days,
-        };
+        return getExpirationStats(properties);
     }, [properties]);
 
     if (loading) {
