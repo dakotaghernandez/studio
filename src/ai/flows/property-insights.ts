@@ -43,7 +43,7 @@ export async function getPropertyInsights(input: PropertyInsightsInput): Promise
 
 const propertyInsightsPrompt = ai.definePrompt({
   name: 'propertyInsightsPrompt',
-  model: 'gemini-1.5-flash',
+  model: 'googleai/gemini-1.5-flash',
   input: {schema: PropertyInsightsInputSchema},
   output: {schema: PropertyInsightsOutputSchema},
   prompt: `You are an AI assistant for a top-tier real estate agent. Your task is to generate concise, scannable, and actionable selling points for a property that the agent can use for outreach. These should not be a sales pitch to the agent, but rather a set of quick facts to arm them with information.

@@ -56,7 +56,7 @@ export async function getSellerOutreach(input: SellerOutreachInput): Promise<Sel
 
 const sellerOutreachPrompt = ai.definePrompt({
   name: 'sellerOutreachPrompt',
-  model: 'gemini-1.5-flash',
+  model: 'googleai/gemini-1.5-flash',
   input: {schema: SellerOutreachInputSchema},
   output: {schema: SellerOutreachOutputSchema},
   tools: [searchPublicRecords],
